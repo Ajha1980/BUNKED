@@ -1,6 +1,13 @@
 # Changelog
 
 ## v3.0.9
+- Calendar dates can be tapped or keyboard-selected to mark present/absent or clear a calendar-managed record.
+- Calendar changes update attendance totals, recent history and bunk budget.
+- Versioned static asset filenames prevent stale JavaScript and CSS from masking the interactive calendar update.
+
+# Changelog
+
+## v3.0.9
 - Calendar dates are now keyboard- and touch-accessible.
 - Tap a date to mark it present, absent, or clear a calendar-managed record.
 - Calendar edits update the selected subject's totals, recent history and bunk budget immediately.
