@@ -16,19 +16,13 @@ function renderHeat(){
  let out='';for(let w=0;w<27;w++){out+='<div class="heat-week">';for(let d=0;d<7;d++){const x=new Date(start);x.setDate(start.getDate()+w*7+d);const k=dateKey(x),v=map.get(k),level=v?(v.p?Math.min(4,Math.max(1,v.p)):1):0,label=v?(v.p+' present, '+v.a+' absent'):'No record';out+='<span class="heat-cell h'+level+'" title="'+k+': '+label+'"></span>'}out+='</div>'} $('heatmapGrid').innerHTML=out;
 }
 function renderAnalytics(){
- const subjects=read(),entries=allEntries(subjects),p=entries.filter(e=>e.attended).length,a=entries.length-p,pct=entries.length?p/entries.length*100:0;
+ const subjects=read(),entries=allEntries(subjects).filter(e=>e.status!=='no_class'),p=entries.filter(e=>e.attended).length,a=entries.length-p,pct=entries.length?p/entries.length*100:0;
  const totals=subjects.reduce((o,s)=>({held:o.held+(+s.held||0),att:o.att+(+s.attended||0)}),{held:0,att:0});
  $('analyticsSummary').innerHTML=[['OVERALL ATTENDANCE',totals.held?(totals.att/totals.held*100).toFixed(1)+'%':'—'],['CLASSES LOGGED',entries.length],['PRESENT LOGS',p],['ABSENT LOGS',a]].map(x=>'<div class="analytics-stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),arr=entries.filter(e=>dateKey(e.at).startsWith(k)),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;months.push({label:d.toLocaleString(undefined,{month:'short'}),rate,count:arr.length})}
  $('monthlyChart').innerHTML=months.map(m=>'<div class="month-bar"><div class="bar-track"><i style="height:'+m.rate+'%"></i></div><b>'+Math.round(m.rate)+'%</b><small>'+m.label+'</small></div>').join('');
 }
-function renderAwards(){
- const entries=allEntries(read()),present=entries.filter(e=>e.attended).length,days=[...new Set(entries.filter(e=>e.attended).map(e=>dateKey(e.at)))].sort(),xp=present*10+days.length*5+Math.max(0,entries.length-1)*2,level=Math.floor(xp/100)+1,within=xp%100;
- let streak=0,run=0,prev=null;days.forEach(k=>{const d=new Date(k+'T12:00:00');if(prev){const gap=(d-prev)/86400000;if(gap===1)run++;else run=1}else run=1;streak=Math.max(streak,run);prev=d});
- $('xpTotal').textContent=xp+' XP';$('levelName').textContent='LEVEL '+level+' · '+(level>=5?'LEGEND':level>=3?'REGULAR':'STARTER');$('xpNext').textContent=within+' / 100 XP';$('levelFill').style.width=within+'%';
- const awards=[['First step','Log your first attended class',present>=1,'✦'],['Five strong','Attend 5 classes',present>=5,'05'],['Ten in','Attend 10 classes',present>=10,'10'],['Consistency','Build a 3-day attendance streak',streak>=3,'↗'],['On a roll','Build a 7-day attendance streak',streak>=7,'⚡'],['Century club','Earn 100 XP',xp>=100,'★']];
- $('achievementGrid').innerHTML=awards.map(a=>'<article class="award '+(a[2]?'unlocked':'')+'"><span>'+a[3]+'</span><b>'+a[0]+'</b><small>'+a[1]+'</small><em>'+(a[2]?'UNLOCKED':'LOCKED')+'</em></article>').join('');
-}
+
 function render(){renderHeat();renderAnalytics();renderAwards()}
 document.addEventListener('change',e=>{if(e.target.id==='heatmapSubject')renderHeat()});
 document.addEventListener('click',e=>{if(e.target.closest('#presentBtn,#absentBtn,#createSubject,#deleteSubject,[data-calendar-status],#clearCalendarDate,#demoBtn'))setTimeout(render,80)});

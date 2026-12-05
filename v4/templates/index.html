@@ -175,7 +175,7 @@ body.light .calendar-section #attendanceCalendar>.calendar-day.absent{background
     
 <section class="v4-panel" id="heatmapPanel"><div class="eyebrow">08 / CONSISTENCY MAP</div><div class="v4-head"><h2>Attendance heatmap.</h2><select id="heatmapSubject" aria-label="Heatmap subject"></select></div><div class="heat-legend"><span>LESS</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>MORE</span></div><div id="heatmapGrid" class="heatmap-grid"></div><p class="v4-muted">Each tile represents a date with a recorded class. Select a subject to filter.</p></section>
 <section class="v4-panel" id="analyticsPanel"><div class="eyebrow">09 / SEMESTER INTELLIGENCE</div><h2>Smart analytics.</h2><div id="analyticsSummary" class="analytics-cards"></div><div class="analytics-chart-wrap"><div class="chart-title">MONTHLY ATTENDANCE</div><div id="monthlyChart" class="monthly-chart"></div></div></section>
-<nav class="mobile-dock" aria-label="Quick navigation"><a href="#dashboard">HOME</a><a href="#heatmapPanel">HEATMAP</a><a href="#analyticsPanel">STATS</a><a href="#achievementsPanel">AWARDS</a><a href="#calendarPanel">CALENDAR</a></nav>
+<nav class="mobile-dock" aria-label="Quick navigation"><a href="#dashboard">HOME</a><a href="#heatmapPanel">HEATMAP</a><a href="#analyticsPanel">STATS</a><a href="#calendarPanel">CALENDAR</a></nav>
 \n<section class="historysection">
       <div><div class="eyebrow">06 / YOUR PAPER TRAIL</div><h2>Recent class log.</h2></div>
       <div class="historytools"><span id="historyCount">0 ENTRIES</span><button class="textbtn" id="refreshHistory" type="button">REFRESH ↻</button></div>
@@ -187,20 +187,18 @@ body.light .calendar-section #attendanceCalendar>.calendar-day.absent{background
 
   <dialog id="calendarDialog" aria-labelledby="calendarDialogTitle">
     <form id="calendarForm">
-      <div class="eyebrow">ATTENDANCE EDITOR</div>
-      <h2 id="calendarDialogTitle">Update this date.</h2>
+      <div class="eyebrow">DAILY CLASS PLANNER</div>
+      <h2 id="calendarDialogTitle">Plan this day.</h2>
       <p id="calendarDialogDate" class="calendar-dialog-date"></p>
-      <div class="calendar-choice-row">
-        <button type="button" class="calendar-choice present-choice" data-calendar-status="present">✓ MARK PRESENT</button>
-        <button type="button" class="calendar-choice absent-choice" data-calendar-status="absent">× MARK ABSENT</button>
+      <div class="calendar-class-editor">
+        <div class="calendar-class-toolbar"><label for="dailyClassCount">Regular classes today</label><input id="dailyClassCount" type="number" min="0" max="20" value="1"><button type="button" id="setDailyClasses">SET COUNT</button></div>
+        <div id="dailyClassRows"></div>
+        <button type="button" id="addExtraClass" class="calendar-extra">＋ ADD EXTRA CLASS</button>
+        <p class="calendar-help">Choose Attended, Missed or Class not held for each slot. No-class slots do not affect attendance.</p>
       </div>
-      <div class="dialogactions">
-        <button type="button" class="textbtn" id="clearCalendarDate">CLEAR DAY</button><button type="button" class="bluebtn" id="saveCalendarDay">SAVE DAY ↗</button>
-        <button type="button" class="textbtn" id="cancelCalendarEdit">CLOSE</button>
-      </div>
+      <div class="dialogactions"><button type="button" class="textbtn" id="clearCalendarDate">CLEAR DAY</button><button type="button" class="bluebtn" id="saveCalendarDay">SAVE DAY ↗</button><button type="button" class="textbtn" id="cancelCalendarEdit">CLOSE</button></div>
     </form>
-  </dialog>
-  <dialog id="addDialog" aria-labelledby="dialogTitle">
+  </dialog>  <dialog id="addDialog" aria-labelledby="dialogTitle">
     <form id="addForm" novalidate>
       <div class="eyebrow">NEW SUBJECT</div>
       <h2 id="dialogTitle">Add to your semester.</h2>
