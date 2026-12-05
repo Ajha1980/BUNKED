@@ -1,46 +1,119 @@
 # BUNKED. — Skip Smart. Stay Safe.
 
-A multi-version attendance tracker and bunk-budget calculator.
+A multi-version attendance tracker and bunk-budget calculator that helps students monitor attendance, track classes, and plan their bunk allowance.
 
-**Live website:** [Open BUNKED V3](https://bunked-arp21.vercel.app)
+**Live Website:** [Open BUNKED V3](https://bunked-arp21.vercel.app)
 
-## Project versions
+## Table of Contents
 
-| Folder | Version | What it contains |
+- [Project Overview](#project-overview)
+- [Project Versions](#project-versions)
+- [Features](#features)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [V3 Storage](#v3-storage)
+- [Sound Packs](#sound-packs)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+
+## Project Overview
+
+BUNKED is an attendance tracking application designed to help students understand their attendance percentages and manage their available bunk allowance.
+
+The project has evolved through three versions, with each version introducing improvements in functionality and user experience.
+
+## Project Versions
+
+| Folder | Version | Description |
 |---|---|---|
 | [`v1/`](v1/) | V1.0.0 | Original standalone HTML calculator |
 | [`v2/`](v2/) | V2.1.1 | Flask + SQLite multi-subject dashboard |
-| [`v3/`](v3/) | V3.0.5 | Responsive desktop/mobile dashboard, attendance history, forecasts, themes, Sound Deck, uploaded ASMR mouse clicks and recorded mechanical keyboard sounds |
+| [`v3/`](v3/) | V3.0.5 | Responsive dashboard with attendance history, forecasts, themes, Sound Deck, and custom sound packs |
 
-Each version is kept in its own folder. V2 remains unchanged as the V2 codebase; V3 is maintained separately.
+Each version is maintained in its own folder. V2 remains unchanged as the V2 codebase, while V3 is maintained separately.
 
-## Launch V3
-[**Open the live BUNKED V3 website**](https://bunked-arp21.vercel.app)
+## Features
 
-Vercel production deploys from the `v3/` folder.
+- **Attendance Tracking:** Monitor attendance across multiple subjects.
+- **Bunk Budget Calculator:** Understand how many classes can be missed while maintaining the required attendance percentage.
+- **Attendance History:** Keep track of recorded classes.
+- **Attendance Forecasts:** Explore potential attendance outcomes.
+- **Responsive Interface:** Access the dashboard on desktop and mobile devices.
+- **Themes:** Customize the dashboard's appearance.
+- **Sound Deck:** Personalize the experience with available sound packs.
 
-## Run V1
-Open `v1/index.html` directly in a browser.
+## Project Structure
 
-## Run V2
-```powershell
+```text
+BUNKED/
+├── v1/
+│   └── index.html
+├── v2/
+│   ├── app.py
+│   └── requirements.txt
+├── v3/
+│   ├── app.py
+│   └── requirements.txt
+└── CHANGELOG.md
+```
+
+*Note: This is a simplified overview of the repository structure.*
+
+## Getting Started
+
+### V1 — Standalone Calculator
+
+Open `v1/index.html` directly in your web browser.
+
+### V2 — Flask + SQLite Dashboard
+
+```bash
 cd v2
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-## Run V3
-```powershell
+### V3 — Latest Version
+
+```bash
 cd v3
 python -m pip install -r requirements.txt
 python app.py
 ```
+
 Open the local development address printed by Flask (normally `http://127.0.0.1:5000`).
 
-## V3 storage
-V3 saves subjects and the class log in the browser's local storage, in the current browser profile. It does not automatically sync across devices.
+**Live Deployment:** [Open BUNKED V3](https://bunked-arp21.vercel.app)
 
-## Sound packs
-V3 includes the user-supplied ASMR MOUSE pack by Angel Lozano and the AULA F75 / Leobog Reaper keyboard pack by samuel quiceno. Sound settings are available in the Sound Deck.
+Vercel production deploys from the `v3/` folder.
 
-See [`CHANGELOG.md`](CHANGELOG.md) for release notes.
+## V3 Storage
+
+V3 saves subjects and the class log in the browser's local storage, within the current browser profile.
+
+Data does not automatically synchronize across different devices or browsers.
+
+## Sound Packs
+
+V3 includes the following user-supplied sound packs:
+
+- **ASMR MOUSE:** By Angel Lozano.
+- **AULA F75 / Leobog Reaper Keyboard:** By samuel quiceno.
+
+Sound settings can be accessed through the Sound Deck.
+
+## Contributing
+
+Contributions, suggestions, and improvements are welcome!
+
+1. Fork the repository.
+2. Create a new branch for your changes.
+3. Make your changes and test them.
+4. Commit your changes with a descriptive commit message.
+5. Open a Pull Request describing your contribution.
+
+Please keep contributions consistent with the existing project structure and conventions.
+
+## Changelog
+
+For version history and release notes, see [`CHANGELOG.md`](CHANGELOG.md).
