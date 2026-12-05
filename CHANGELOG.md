@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.0.9
+- Calendar dates are now keyboard- and touch-accessible.
+- Tap a date to mark it present, absent, or clear a calendar-managed record.
+- Calendar edits update the selected subject's totals, recent history and bunk budget immediately.
+
+# Changelog
+
 ## v3.0.8
 - Added critical inline calendar layout styles to prevent stale stylesheet delivery from breaking the calendar grid.
 - Kept seven-column date layout, styled month controls, present/absent states and mobile sizing self-contained in the page.

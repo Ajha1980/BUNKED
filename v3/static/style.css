@@ -534,3 +534,18 @@ body.light .calendar-section .calendar-grid > .calendar-day.absent {
  .calendar-section #attendanceCalendar > .calendar-empty,
  .calendar-section #attendanceCalendar > .calendar-day { min-height:clamp(34px,10vw,46px) !important; }
 }
+
+/* V3.0.9 — interactive calendar editor */
+.calendar-section .calendar-day{cursor:pointer!important}
+.calendar-section .calendar-day:focus-visible{outline:2px solid var(--blue)!important;outline-offset:3px!important}
+#calendarDialog{width:min(440px,calc(100% - 28px));border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);padding:26px;box-shadow:12px 12px 0 rgba(0,0,0,.35)}
+#calendarDialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+#calendarDialog h2{font:600 25px 'Space Grotesk',sans-serif;margin:10px 0}
+.calendar-dialog-date{font:12px 'DM Mono',monospace;color:#777;margin:0 0 22px}
+.calendar-choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calendar-choice{min-height:48px;border:0;padding:12px 8px;font:600 11px 'DM Mono',monospace;cursor:pointer;transition:transform .16s,filter .16s}
+.calendar-choice:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.present-choice{background:#bfe9d2;color:#145b3c}.absent-choice{background:#f4c4ca;color:#8a1e2c}
+#calendarDialog .dialogactions{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+body.light #calendarDialog{background:#f0e8d9;color:#1e1e1c}
+@media(max-width:480px){#calendarDialog{padding:18px}.calendar-choice-row{grid-template-columns:1fr}.calendar-section .calendar-day{min-height:40px}}

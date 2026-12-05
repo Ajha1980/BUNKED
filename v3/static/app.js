@@ -478,6 +478,7 @@ function applyTheme(theme) {
 }
 // BUNKED Attendance Calendar
 let calendarDate = new Date();
+let editingCalendarKey = null;
 
 function renderCalendar() {
   const grid = $('attendanceCalendar');
@@ -540,6 +541,9 @@ function renderCalendar() {
     const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === day;
     cell.className = 'calendar-day ' + status + (isToday ? ' is-today' : '');
     cell.dataset.date = key;
+    cell.dataset.status = status;
+    cell.setAttribute('role', 'button');
+    cell.setAttribute('tabindex', '0');
     cell.textContent = day;
 
     cell.setAttribute(
@@ -550,6 +554,64 @@ function renderCalendar() {
 
     grid.appendChild(cell);
   }
+}
+
+
+function openCalendarEditor(key) {
+  if (!current) return;
+  editingCalendarKey = key;
+  const date = new Date(key + 'T12:00:00');
+  $('calendarDialogDate').textContent = date.toLocaleDateString(undefined, {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+  $('calendarDialog').showModal();
+}
+
+function setCalendarDateStatus(status) {
+  if (!current || !editingCalendarKey) return;
+  const key = editingCalendarKey;
+  const managedIndex = current.history.findIndex(entry => entry.calendarManaged && entry.dateKey === key);
+  const existing = managedIndex >= 0 ? current.history[managedIndex] : null;
+  const date = new Date(key + 'T12:00:00');
+  const at = date.toISOString();
+
+  if (existing) {
+    if (existing.attended !== (status === 'present')) {
+      current.attended += status === 'present' ? 1 : -1;
+      current.history[managedIndex] = {
+        ...existing, attended: status === 'present',
+        note: status === 'present' ? 'Calendar: Present' : 'Calendar: Absent', at
+      };
+    }
+  } else {
+    current.held += 1;
+    if (status === 'present') current.attended += 1;
+    current.history.push({
+      id: makeId(), attended: status === 'present',
+      note: status === 'present' ? 'Calendar: Present' : 'Calendar: Absent',
+      at, dateKey: key, calendarManaged: true
+    });
+  }
+
+  saveAll();
+  $('calendarDialog').close();
+  selectSubject(current.id);
+  toast(status === 'present' ? 'Date marked present.' : 'Date marked absent.');
+}
+
+function clearCalendarDate() {
+  if (!current || !editingCalendarKey) return;
+  const key = editingCalendarKey;
+  const index = current.history.findIndex(entry => entry.calendarManaged && entry.dateKey === key);
+  if (index >= 0) {
+    const [entry] = current.history.splice(index, 1);
+    current.held = Math.max(0, current.held - 1);
+    if (entry.attended) current.attended = Math.max(0, current.attended - 1);
+    saveAll();
+  }
+  $('calendarDialog').close();
+  selectSubject(current.id);
+  toast('Calendar record cleared.');
 }
 
 function changeCalendarMonth(amount) {
@@ -616,6 +678,23 @@ function wireEvents() {
   $('absentBtn').addEventListener('click', () => logClass(false));
   $('forecast').addEventListener('input', renderForecast);
   $('refreshHistory').addEventListener('click', renderHistory);
+
+  $('attendanceCalendar').addEventListener('click', (event) => {
+    const cell = event.target.closest('.calendar-day');
+    if (cell && cell.dataset.date) openCalendarEditor(cell.dataset.date);
+  });
+  $('attendanceCalendar').addEventListener('keydown', (event) => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.calendar-day')) {
+      event.preventDefault();
+      openCalendarEditor(event.target.dataset.date);
+    }
+  });
+  document.querySelectorAll('[data-calendar-status]').forEach(button => {
+    button.addEventListener('click', () => setCalendarDateStatus(button.dataset.calendarStatus));
+  });
+  $('clearCalendarDate').addEventListener('click', clearCalendarDate);
+  $('cancelCalendarEdit').addEventListener('click', () => $('calendarDialog').close());
+
   $('calendarPrev').addEventListener('click', () => {
   changeCalendarMonth(-1);
 });
