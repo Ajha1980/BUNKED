@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1E1E1C">
+  <meta name="description" content="BUNKED — a smarter attendance tracker and bunk budget calculator.">
+  <title>BUNKED. — Attendance Control Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style-v4.css">
+  <style id="bunked-calendar-critical">
+.calendar-section{display:block!important;width:100%!important;overflow:hidden!important;margin:20px 0 35px!important;padding:clamp(16px,3vw,28px)!important;background:var(--panel-bg)!important;color:var(--panel-ink)!important;border:1px solid var(--line-strong)!important}
+.calendar-section h2{font:600 26px 'Space Grotesk',sans-serif!important;margin:12px 0 22px!important}
+.calendar-section .calendar-toolbar{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;gap:12px!important;margin:22px 0 18px!important}
+.calendar-section .calendar-toolbar h3{display:block!important;text-align:center!important;margin:0!important;font:600 clamp(17px,2vw,21px) 'Space Grotesk',sans-serif!important;color:var(--panel-ink)!important}
+.calendar-section .calendar-toolbar button{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border:1px solid var(--line-strong)!important;border-radius:2px!important;background:transparent!important;color:var(--panel-ink)!important;font:22px 'DM Sans',sans-serif!important;cursor:pointer!important}
+.calendar-section .calendar-toolbar button:hover{background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important}
+.calendar-section #attendanceCalendar{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-flow:row!important;align-items:stretch!important;gap:clamp(4px,.8vw,9px)!important;width:100%!important;text-align:center!important}
+.calendar-section #attendanceCalendar>div{display:grid!important;place-items:center!important;min-width:0!important;width:auto!important;min-height:0!important;padding:0!important;border:0!important;font:500 12px 'DM Mono',monospace!important}
+.calendar-section #attendanceCalendar>div:nth-child(-n+7){min-height:34px!important;color:var(--blue)!important;font:500 10px 'DM Mono',monospace!important;letter-spacing:1.2px!important}
+.calendar-section #attendanceCalendar>.calendar-empty,.calendar-section #attendanceCalendar>.calendar-day{min-height:clamp(38px,5vw,58px)!important;border:1px solid var(--line)!important;background:rgba(255,255,255,.025)!important;color:var(--panel-ink)!important;font:500 13px 'DM Sans',sans-serif!important}
+.calendar-section #attendanceCalendar>.calendar-empty{border-color:transparent!important;background:transparent!important}
+.calendar-section #attendanceCalendar>.calendar-day.present{background:rgba(75,201,139,.19)!important;border-color:rgba(75,201,139,.65)!important;color:#75e0ad!important}
+.calendar-section #attendanceCalendar>.calendar-day.absent{background:rgba(237,83,101,.18)!important;border-color:rgba(237,83,101,.65)!important;color:#ff8794!important}
+.calendar-section #attendanceCalendar>.calendar-day.is-today{outline:1px solid var(--blue)!important;outline-offset:2px!important;font-weight:800!important}
+.calendar-section .calendar-legend{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:12px 22px!important;margin-top:20px!important;color:var(--panel-ink)!important;font:11px 'DM Sans',sans-serif!important}
+.calendar-section .calendar-legend>span{display:inline-flex!important;align-items:center!important;gap:8px!important}
+.calendar-section .legend-dot{display:inline-block!important;width:9px!important;height:9px!important;border-radius:50%!important;background:#aaa5b3!important}
+.calendar-section .legend-dot.present{background:#55d69b!important}.calendar-section .legend-dot.absent{background:#ef596c!important}
+body.light .calendar-section #attendanceCalendar>.calendar-day.present{background:rgba(31,157,100,.14)!important;color:#14764a!important}
+body.light .calendar-section #attendanceCalendar>.calendar-day.absent{background:rgba(204,48,65,.12)!important;color:#a82035!important}
+@media(max-width:560px){.calendar-section .calendar-toolbar{grid-template-columns:40px minmax(0,1fr) 40px!important;gap:8px!important}.calendar-section .calendar-toolbar button{width:40px!important;height:40px!important}.calendar-section #attendanceCalendar{gap:4px!important}.calendar-section #attendanceCalendar>div:nth-child(-n+7){min-height:28px!important;font-size:9px!important;letter-spacing:.5px!important}.calendar-section #attendanceCalendar>.calendar-empty,.calendar-section #attendanceCalendar>.calendar-day{min-height:clamp(34px,10vw,46px)!important}.calendar-section .calendar-legend{gap:10px 14px!important;font-size:10px!important}}
+@media(hover:none){.calendar-section .calendar-toolbar button:hover{background:transparent!important;color:var(--panel-ink)!important}}
+</style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <nav class="nav wrap">
+    <a class="logo" href="/" aria-label="BUNKED home">BUNKED<span>.</span></a>
+    <div class="navmeta"><i></i> ATTENDANCE CONTROL ROOM <b>V.04</b></div>
+    <div class="nav-controls">
+      <div class="sounddeck-shell">
+        <button class="sounddeck-trigger" id="soundBtn" type="button" aria-expanded="false" aria-controls="soundDeck">
+          <span class="deck-glyph"><i></i><i></i><i></i><i></i></span>
+          <span class="deck-trigger-copy"><b>SOUND DECK</b><small id="soundState">LIVE / 88%</small></span>
+          <span class="deck-caret">⌄</span>
+        </button>
+        <section class="sounddeck" id="soundDeck" hidden aria-label="Sound controls">
+          <div class="deck-topline"><span>STUDIO CONTROL / 03</span><span class="deck-live"><i></i> AUDIO BUS</span></div>
+          <div class="deck-title-row"><div><div class="deck-kicker">BUNKED ACOUSTICS</div><h3>Sound console<span>.</span></h3></div><span class="deck-number">001</span></div>
+          <label class="master-row"><span><b>MASTER OUTPUT</b><small>All interface audio</small></span><input type="checkbox" id="masterToggle" checked><span class="deck-switch"></span></label>
+          <div class="deck-channels">
+            <label class="channel-row"><span class="channel-icon">↳</span><span class="channel-copy"><b>MOUSE CLICK</b><small>ASMR MOUSE / L + R</small></span><input type="checkbox" id="clickToggle" checked><span class="channel-check"></span></label>
+            <label class="channel-row"><span class="channel-icon">⌨</span><span class="channel-copy"><b>KEYBOARD</b><small>AULA F75 / REAPER PACK</small></span><input type="checkbox" id="typingToggle" checked><span class="channel-check"></span></label>
+          </div>
+          <div class="deck-volume-head"><label for="soundVolume">OUTPUT GAIN</label><strong id="soundVolumeValue">88%</strong></div>
+          <input class="deck-volume" type="range" id="soundVolume" min="0" max="100" value="88">
+          <div class="sound-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="deck-tests"><button id="testClick" type="button" data-no-auto-sound>TEST CLICK PAIR <span>↗</span></button><button id="testType" type="button" data-no-auto-sound>TEST KEYBOARD <span>↗</span></button></div>
+          <div class="deck-foot"><span>HEADPHONES RECOMMENDED</span><span>V3.0.5</span></div>
+        </section>
+      </div>
+      <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Switch theme">◐</button>
+    </div>
+  </nav>
+
+  <header class="hero wrap">
+    <div class="hero-copy">
+      <div class="eyebrow">YOUR SEMESTER. YOUR CALL.</div>
+      <h1>Attendance is a<br><em>game of margins.</em></h1>
+      <p>Know your number. Protect your percentage. Make every absence a calculated decision.</p>
+      <div class="hero-actions">
+        <button class="bluebtn" id="addSubject" type="button">＋ ADD SUBJECT</button>
+        <button class="textbtn" id="demoBtn" type="button">LOAD DEMO ↗</button>
+      </div>
+    </div>
+    <div class="hero-art" aria-label="75 percent attendance reminder">
+      <div class="paper p1">75%<small>THE LINE</small></div>
+      <div class="paper p2">SHOW UP<br>WHEN IT<br>COUNTS.</div>
+      <div class="tape"></div>
+      <div class="scribble">NO<br>GUESSWORK</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="subjectbar">
+      <div><div class="eyebrow">01 / YOUR SUBJECTS</div><h2>Pick your battlefield.</h2></div>
+      <div id="subjectTabs" class="tabs" aria-label="Your subjects"></div>
+    </section>
+
+    <section class="dashboard" id="dashboard">
+      <article class="card editor">
+        <div class="cardtop"><span>02 / ATTENDANCE INPUT</span><button class="dots" id="deleteSubject" type="button" title="Delete selected subject" aria-label="Delete selected subject">•••</button></div>
+        <label class="sr-only" for="subjectName">Subject name</label>
+        <input id="subjectName" class="subjectname" value="Computer Science" maxlength="48" aria-label="Subject name">
+        <div class="field">
+          <label for="held">CLASSES HELD <small>CONDUCTED SO FAR</small></label>
+          <div class="stepper"><button type="button" data-change="held" data-delta="-1" aria-label="Decrease classes held">−</button><input id="held" type="number" min="0" step="1" value="26"><button type="button" data-change="held" data-delta="1" aria-label="Increase classes held">+</button></div>
+        </div>
+        <div class="field">
+          <label for="attended">CLASSES ATTENDED <small>YOU WERE THERE</small></label>
+          <div class="stepper"><button type="button" data-change="attended" data-delta="-1" aria-label="Decrease classes attended">−</button><input id="attended" type="number" min="0" step="1" value="24"><button type="button" data-change="attended" data-delta="1" aria-label="Increase classes attended">+</button></div>
+        </div>
+        <div class="field targetfield">
+          <label for="target">ATTENDANCE TARGET <small>YOUR COLLEGE RULE</small></label>
+          <div class="targetrow"><input id="target" type="range" min="50" max="95" step="1" value="75"><strong id="targetVal">75%</strong></div>
+        </div>
+        <div class="logactions"><button class="present" id="presentBtn" type="button">＋ I ATTENDED</button><button class="absent" id="absentBtn" type="button">＋ I MISSED</button></div>
+        <div class="tiny">Log exactly one class with each button. Manual number edits do not create fake class-log entries.</div>
+      </article>
+
+      <article class="card outcome">
+        <div class="outtop"><span>03 / YOUR BUNK BUDGET</span><span class="status" id="status">● SAFE ZONE</span></div>
+        <div class="resultlabel" id="resultLabel">YOU CAN STILL SKIP</div>
+        <div class="number" id="bigNumber">06</div>
+        <div class="resultunit" id="resultUnit">CLASSES WITHOUT DROPPING BELOW 75%</div>
+        <p id="resultMessage">You can miss 6 more classes and stay at or above 75%.</p>
+        <div class="stats">
+          <div><b id="pct">92.3%</b><small>ATTENDANCE</small></div>
+          <div><b id="missed">02</b><small>CLASSES MISSED</small></div>
+          <div><b id="after">75.0%</b><small>AFTER MAX SKIPS</small></div>
+        </div>
+        <div class="meterhead"><span>SEMESTER METER</span><b id="meterText">92.3% / 75%</b></div>
+        <div class="meter"><i id="meterFill"></i><span></span></div>
+        <div class="meterlabels"><span>0%</span><b>REQUIRED LINE</b><span>100%</span></div>
+      </article>
+    </section>
+
+    <section class="lower">
+      <article class="darkcard forecastcard">
+        <div class="eyebrow">04 / THE CLASSROOM FORECAST</div>
+        <h2>What if you skip <span id="forecastN">1</span> more?</h2>
+        <div class="forecastctrl"><input type="range" id="forecast" min="0" max="20" value="1"><div class="forecastnums"><span>0</span><strong id="forecastPct">88.9%</strong><span>20</span></div></div>
+        <div class="forecastverdict" id="forecastVerdict">Still above the line. Nice.</div>
+        <p>Drag the slider to simulate future absences. This is a what-if tool, not a recommendation.</p>
+      </article>
+      <article class="darkcard formula">
+        <div class="eyebrow">05 / UNDER THE HOOD</div>
+        <h2>The math doesn't lie.</h2>
+        <div class="equation">SKIPS = <b>⌊ (A − rH) ÷ r ⌋</b></div>
+        <p>For target rate <b>r</b>, A = classes attended and H = classes held. The result is rounded down to a whole class.</p>
+        <div class="paperclip">KEEP IT REAL <span>✳</span></div>
+      </article>
+    </section>
+
+    <section class="calendar-section" id="calendarPanel">
+  <div class="eyebrow">07 / ATTENDANCE OVERVIEW</div>
+  <h2>Attendance Calendar.</h2>
+
+  <div class="calendar-toolbar">
+    <button id="calendarPrev" type="button">←</button>
+    <h3 id="calendarMonth">Month Year</h3>
+    <button id="calendarNext" type="button">→</button>
+  </div>
+
+  <div class="calendar-grid" id="attendanceCalendar" role="grid" aria-label="Monthly attendance">
+    <div>MON</div>
+    <div>TUE</div>
+    <div>WED</div>
+    <div>THU</div>
+    <div>FRI</div>
+    <div>SAT</div>
+    <div>SUN</div>
+  </div>
+
+  <div class="calendar-legend" aria-label="Attendance legend">
+    <span><i class="legend-dot present"></i> Present</span>
+    <span><i class="legend-dot absent"></i> Absent</span>
+    <span><i class="legend-dot none"></i> No record</span>
+  </div>
+</section>
+
+    
+<section class="v4-panel" id="heatmapPanel"><div class="eyebrow">08 / CONSISTENCY MAP</div><div class="v4-head"><h2>Attendance heatmap.</h2><select id="heatmapSubject" aria-label="Heatmap subject"></select></div><div class="heat-legend"><span>LESS</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>MORE</span></div><div id="heatmapGrid" class="heatmap-grid"></div><p class="v4-muted">Each tile represents a date with a recorded class. Select a subject to filter.</p></section>
+<section class="v4-panel" id="analyticsPanel"><div class="eyebrow">09 / SEMESTER INTELLIGENCE</div><h2>Smart analytics.</h2><div id="analyticsSummary" class="analytics-cards"></div><div class="analytics-chart-wrap"><div class="chart-title">MONTHLY ATTENDANCE</div><div id="monthlyChart" class="monthly-chart"></div></div></section>
+<section class="v4-panel" id="achievementsPanel"><div class="eyebrow">10 / KEEP SHOWING UP</div><div class="v4-head"><h2>Achievements & XP.</h2><div class="xp-total" id="xpTotal">0 XP</div></div><div class="level-track"><div><b id="levelName">LEVEL 1 · STARTER</b><span id="xpNext">0 / 100 XP</span></div><div class="level-bar"><i id="levelFill"></i></div></div><div id="achievementGrid" class="achievement-grid"></div></section>
+<nav class="mobile-dock" aria-label="Quick navigation"><a href="#dashboard">HOME</a><a href="#heatmapPanel">HEATMAP</a><a href="#analyticsPanel">STATS</a><a href="#achievementsPanel">AWARDS</a><a href="#calendarPanel">CALENDAR</a></nav>
+\n<section class="historysection">
+      <div><div class="eyebrow">06 / YOUR PAPER TRAIL</div><h2>Recent class log.</h2></div>
+      <div class="historytools"><span id="historyCount">0 ENTRIES</span><button class="textbtn" id="refreshHistory" type="button">REFRESH ↻</button></div>
+      <div class="history" id="history" aria-live="polite"><div class="empty">No classes logged yet. Use the buttons above to start your record.</div></div>
+    </section>
+
+    <footer><span>BUNKED. © 2026 — LESS PANIC, MORE PLANNING.</span><span>CHARCOAL / SAND / ELECTRIC BLUE</span><span class="storage-note">LOCAL MODE · V4</span></footer>
+  </main>
+
+  <dialog id="calendarDialog" aria-labelledby="calendarDialogTitle">
+    <form id="calendarForm">
+      <div class="eyebrow">ATTENDANCE EDITOR</div>
+      <h2 id="calendarDialogTitle">Update this date.</h2>
+      <p id="calendarDialogDate" class="calendar-dialog-date"></p>
+      <div class="calendar-choice-row">
+        <button type="button" class="calendar-choice present-choice" data-calendar-status="present">✓ MARK PRESENT</button>
+        <button type="button" class="calendar-choice absent-choice" data-calendar-status="absent">× MARK ABSENT</button>
+      </div>
+      <div class="dialogactions">
+        <button type="button" class="textbtn" id="clearCalendarDate">CLEAR RECORD</button>
+        <button type="button" class="textbtn" id="cancelCalendarEdit">CLOSE</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="addDialog" aria-labelledby="dialogTitle">
+    <form id="addForm" novalidate>
+      <div class="eyebrow">NEW SUBJECT</div>
+      <h2 id="dialogTitle">Add to your semester.</h2>
+      <label class="sr-only" for="newName">New subject name</label>
+      <input id="newName" placeholder="e.g. Engineering Mathematics" maxlength="48" autocomplete="off" required>
+      <p class="formerror" id="formError" role="alert"></p>
+      <div class="dialogactions">
+        <button class="textbtn cancelbtn" id="cancelAdd" type="button">CANCEL</button>
+        <button class="bluebtn" id="createSubject" type="submit">CREATE SUBJECT ↗</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app-v4.js" defer></script>
+  <script src="/static/v4-features.js" defer></script>\n</body>
+</html>
