@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.7
+- Force calendar toolbar and seven-column grid layout against inherited layout rules.
+- Bump static asset cache keys to ensure clients receive the fixed stylesheet and script.
+
 ## v3.0.6
 - Fixed the attendance calendar's missing seven-column layout and date tiles.
 - Reworked month navigation buttons and centered month/year heading.

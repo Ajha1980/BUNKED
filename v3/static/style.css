@@ -519,3 +519,18 @@ body.light .calendar-section .calendar-grid > .calendar-day.absent {
     transform: none;
   }
 }
+
+/* V3.0.7 hard override: force a real seven-column calendar */
+.calendar-section .calendar-toolbar { display:grid !important; grid-template-columns:44px minmax(0,1fr) 44px !important; }
+.calendar-section .calendar-toolbar h3 { text-align:center !important; margin:0 !important; }
+.calendar-section #attendanceCalendar { display:grid !important; grid-template-columns:repeat(7,minmax(0,1fr)) !important; grid-auto-flow:row !important; width:100% !important; }
+.calendar-section #attendanceCalendar > div { width:auto !important; min-width:0 !important; }
+.calendar-section #attendanceCalendar > div:nth-child(-n+7) { display:grid !important; }
+.calendar-section #attendanceCalendar > .calendar-empty,
+.calendar-section #attendanceCalendar > .calendar-day { display:grid !important; min-height:clamp(38px,5vw,58px) !important; place-items:center !important; }
+@media(max-width:560px) {
+ .calendar-section .calendar-toolbar { grid-template-columns:40px minmax(0,1fr) 40px !important; }
+ .calendar-section #attendanceCalendar { gap:4px !important; }
+ .calendar-section #attendanceCalendar > .calendar-empty,
+ .calendar-section #attendanceCalendar > .calendar-day { min-height:clamp(34px,10vw,46px) !important; }
+}
