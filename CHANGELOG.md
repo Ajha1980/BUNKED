@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.0.6
+- Fixed the attendance calendar's missing seven-column layout and date tiles.
+- Reworked month navigation buttons and centered month/year heading.
+- Added visible present/absent/no-record date states, today outline and responsive spacing.
+- Improved light-theme calendar contrast.
+- Bumped static asset versions to avoid stale cached CSS and JavaScript.
+
 ## v3.0.5
 - Integrated the user-supplied AULA F75 MAX / Leobog Reaper mechanical keyboard recordings.
 - Added dedicated original samples for Space, digits 1–8, Backspace, Enter and both Shift keys.

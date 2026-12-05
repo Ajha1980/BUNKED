@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=3.0.5">
+  <link rel="stylesheet" href="/static/style.css?v=3.0.6">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -141,10 +141,10 @@
     <div>SUN</div>
   </div>
 
-  <div class="calendar-legend">
-    <span>🟢 Present</span>
-    <span>🔴 Absent</span>
-    <span>⚪ No record</span>
+  <div class="calendar-legend" aria-label="Attendance legend">
+    <span><i class="legend-dot present"></i> Present</span>
+    <span><i class="legend-dot absent"></i> Absent</span>
+    <span><i class="legend-dot none"></i> No record</span>
   </div>
 </section>
 
@@ -171,6 +171,6 @@
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/static/app.js?v=3.0.5" defer></script>
+  <script src="/static/app.js?v=3.0.6" defer></script>
 </body>
 </html>

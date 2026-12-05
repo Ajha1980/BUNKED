@@ -1,4 +1,4 @@
-# BUNKED V3.0.5 — Attendance Control Room
+# BUNKED V3.0.6 — Attendance Control Room
 
 A full-featured responsive attendance planner for desktop, tablets and phones.
 

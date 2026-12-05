@@ -536,7 +536,10 @@ function renderCalendar() {
     const status = records.get(key) || 'none';
 
     cell.dataset.calendarDay = 'true';
-    cell.className = 'calendar-day ' + status;
+    const today = new Date();
+    const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === day;
+    cell.className = 'calendar-day ' + status + (isToday ? ' is-today' : '');
+    cell.dataset.date = key;
     cell.textContent = day;
 
     cell.setAttribute(
