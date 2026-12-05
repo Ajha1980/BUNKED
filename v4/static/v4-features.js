@@ -10,7 +10,7 @@ function renderHeat(){
  const subjects=read(),select=$('heatmapSubject'),old=select.value;
  select.innerHTML='<option value="all">All subjects</option>'+subjects.map(s=>'<option value="'+String(s.id).replace(/"/g,'&quot;')+'">'+String(s.name).replace(/[&<>"]/g,'')+'</option>').join('');
  if([...select.options].some(o=>o.value===old))select.value=old;
- const entries=allEntries(subjects).filter(e=>select.value==='all'||e.subjectId===select.value),map=new Map();
+ const entries=allEntries(subjects).filter(e=>e.status!=='no_class'&&(select.value==='all'||e.subjectId===select.value)),map=new Map();
  entries.forEach(e=>{const k=e.dateKey||dateKey(e.at);if(!map.has(k))map.set(k,{p:0,a:0});e.attended?map.get(k).p++:map.get(k).a++});
  const end=new Date();end.setHours(12,0,0,0);const start=new Date(end);start.setDate(end.getDate()-181);start.setDate(start.getDate()-((start.getDay()+6)%7));
  let out='';for(let w=0;w<27;w++){out+='<div class="heat-week">';for(let d=0;d<7;d++){const x=new Date(start);x.setDate(start.getDate()+w*7+d);const k=dateKey(x),v=map.get(k),level=v?(v.p?Math.min(4,Math.max(1,v.p)):1):0,label=v?(v.p+' present, '+v.a+' absent'):'No record';out+='<span class="heat-cell h'+level+'" title="'+k+': '+label+'"></span>'}out+='</div>'} $('heatmapGrid').innerHTML=out;
@@ -23,7 +23,7 @@ function renderAnalytics(){
  $('monthlyChart').innerHTML=months.map(m=>'<div class="month-bar"><div class="bar-track"><i style="height:'+m.rate+'%"></i></div><b>'+Math.round(m.rate)+'%</b><small>'+m.label+'</small></div>').join('');
 }
 
-function render(){renderHeat();renderAnalytics();renderAwards()}
+function render(){renderHeat();renderAnalytics()}
 document.addEventListener('change',e=>{if(e.target.id==='heatmapSubject')renderHeat()});
 document.addEventListener('click',e=>{if(e.target.closest('#presentBtn,#absentBtn,#createSubject,#deleteSubject,[data-calendar-status],#clearCalendarDate,#demoBtn'))setTimeout(render,80)});
 window.addEventListener('storage',render);
