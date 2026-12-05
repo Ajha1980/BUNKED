@@ -1,1 +1,3 @@
-Flask>=3.0,<4\nauthlib>=1.3,<2\npsycopg[binary]>=3.2,<4\n
+Flask>=3.0,<4
+authlib>=1.3,<2
+psycopg[binary]>=3.2,<4
