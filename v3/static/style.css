@@ -273,3 +273,77 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   .hero{padding-top:25px;padding-bottom:25px}
   .hero-art{margin-top:10px}
 }
+/* BUNKED Attendance Calendar */
+.calendar-section {
+  margin: 20px 0 35px;
+  padding: 28px;
+  background: var(--panel-bg);
+  color: var(--panel-ink);
+  border: 1px solid var(--line-strong);
+}
+
+.calendar-section h2 {
+  font: 600 26px 'Space Grotesk';
+  margin: 12px 0 22px;
+}
+
+.calendar-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.calendar-toolbar h3 {
+  font: 600 18px 'Space Grotesk';
+}
+
+.calendar-toolbar button {
+  background: var(--blue);
+  color: white;
+  border: 0;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  text-align: center;
+}
+
+.calendar-grid > div {
+  padding: 12px 3px;
+  border: 1px solid var(--line);
+  font: 11px 'DM Mono';
+}
+
+.calendar-grid > div:nth-child(-n+7) {
+  color: var(--blue);
+  font-weight: bold;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 20px;
+  font: 10px 'DM Mono';
+}
+
+@media(max-width:560px) {
+  .calendar-section {
+    padding: 18px 12px;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-grid > div {
+    padding: 10px 1px;
+    font-size: 9px;
+  }
+}

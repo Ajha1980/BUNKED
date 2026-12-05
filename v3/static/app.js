@@ -349,6 +349,7 @@ function selectSubject(id) {
   $('forecast').value = 1;
   render();
   renderHistory();
+  renderCalendar();
 }
 function render() {
   if (!current) return;
@@ -475,6 +476,88 @@ function applyTheme(theme) {
   document.querySelector('meta[name="theme-color"]').content = light ? '#E9DFCD' : '#1E1E1C';
   try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
 }
+// BUNKED Attendance Calendar
+let calendarDate = new Date();
+
+function renderCalendar() {
+  const grid = $('attendanceCalendar');
+  const heading = $('calendarMonth');
+
+  if (!grid || !heading || !current) return;
+
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  heading.textContent = calendarDate.toLocaleDateString(
+    undefined,
+    { month: 'long', year: 'numeric' }
+  );
+
+  grid.querySelectorAll('[data-calendar-day]').forEach(day => day.remove());
+
+  const firstDay = new Date(year, month, 1);
+  const offset = (firstDay.getDay() + 6) % 7;
+  const totalDays = new Date(year, month + 1, 0).getDate();
+
+  const records = new Map();
+
+  current.history.forEach(entry => {
+    const date = new Date(entry.at);
+
+    if (Number.isNaN(date.getTime())) return;
+
+    const key = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+
+    if (date.getFullYear() === year && date.getMonth() === month) {
+      records.set(key, entry.attended ? 'present' : 'absent');
+    }
+  });
+
+  for (let i = 0; i < offset; i++) {
+    const blank = document.createElement('div');
+    blank.dataset.calendarDay = 'true';
+    blank.className = 'calendar-empty';
+    blank.setAttribute('aria-hidden', 'true');
+    grid.appendChild(blank);
+  }
+
+  for (let day = 1; day <= totalDays; day++) {
+    const cell = document.createElement('div');
+    const key = [
+      year,
+      String(month + 1).padStart(2, '0'),
+      String(day).padStart(2, '0')
+    ].join('-');
+
+    const status = records.get(key) || 'none';
+
+    cell.dataset.calendarDay = 'true';
+    cell.className = 'calendar-day ' + status;
+    cell.textContent = day;
+
+    cell.setAttribute(
+      'aria-label',
+      day + ' ' + heading.textContent + ': ' +
+      (status === 'none' ? 'No record' : status)
+    );
+
+    grid.appendChild(cell);
+  }
+}
+
+function changeCalendarMonth(amount) {
+  calendarDate = new Date(
+    calendarDate.getFullYear(),
+    calendarDate.getMonth() + amount,
+    1
+  );
+
+  renderCalendar();
+}
 function wireEvents() {
   $('addSubject').addEventListener('click', () => {
     $('formError').textContent = '';
@@ -530,6 +613,13 @@ function wireEvents() {
   $('absentBtn').addEventListener('click', () => logClass(false));
   $('forecast').addEventListener('input', renderForecast);
   $('refreshHistory').addEventListener('click', renderHistory);
+  $('calendarPrev').addEventListener('click', () => {
+  changeCalendarMonth(-1);
+});
+
+$('calendarNext').addEventListener('click', () => {
+  changeCalendarMonth(1);
+});
   $('deleteSubject').addEventListener('click', () => {
     if (!current) return;
     if (!window.confirm(`Delete ${current.name} and its class history?`)) return;
