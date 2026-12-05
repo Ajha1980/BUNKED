@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.8
+- Added critical inline calendar layout styles to prevent stale stylesheet delivery from breaking the calendar grid.
+- Kept seven-column date layout, styled month controls, present/absent states and mobile sizing self-contained in the page.
+
 ## v3.0.7
 - Force calendar toolbar and seven-column grid layout against inherited layout rules.
 - Bump static asset cache keys to ensure clients receive the fixed stylesheet and script.
