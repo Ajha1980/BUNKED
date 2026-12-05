@@ -432,7 +432,7 @@ function scheduleManualSave() {
 }
 function renderHistory() {
   if (!current) return;
-  const rows = [...current.history].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 50);
+  const rows = [...current.history].filter(entry => entry.status !== 'no_class').sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 50);
   $('historyCount').textContent = `${rows.length} ${rows.length === 1 ? 'ENTRY' : 'ENTRIES'}`;
   $('history').innerHTML = rows.length ? rows.map((entry) => {
     const date = new Date(entry.at);
@@ -452,7 +452,7 @@ function logClass(wasPresent) {
   current.attended = attended + (wasPresent ? 1 : 0);
   current.target = target;
   current.name = $('subjectName').value.trim().slice(0, 48) || current.name;
-  current.history.push({ id: makeId(), attended: wasPresent, note: wasPresent ? 'Attended' : 'Absent', at: new Date().toISOString() });
+  current.history.push({ id: makeId(), attended: wasPresent, status: wasPresent ? 'attended' : 'missed', note: wasPresent ? 'Attended' : 'Absent', at: new Date().toISOString(), dateKey: new Date().toISOString().slice(0,10) });
   if (saveAll()) {
     selectSubject(current.id);
     toast(wasPresent ? 'Class marked attended.' : 'Absence logged.');
@@ -481,137 +481,56 @@ let calendarDate = new Date();
 let editingCalendarKey = null;
 
 function renderCalendar() {
-  const grid = $('attendanceCalendar');
-  const heading = $('calendarMonth');
-
-  if (!grid || !heading || !current) return;
-
-  const year = calendarDate.getFullYear();
-  const month = calendarDate.getMonth();
-
-  heading.textContent = calendarDate.toLocaleDateString(
-    undefined,
-    { month: 'long', year: 'numeric' }
-  );
-
-  grid.querySelectorAll('[data-calendar-day]').forEach(day => day.remove());
-
-  const firstDay = new Date(year, month, 1);
-  const offset = (firstDay.getDay() + 6) % 7;
-  const totalDays = new Date(year, month + 1, 0).getDate();
-
-  const records = new Map();
-
-  current.history.forEach(entry => {
-    const date = new Date(entry.at);
-
-    if (Number.isNaN(date.getTime())) return;
-
-    const key = [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0')
-    ].join('-');
-
-    if (date.getFullYear() === year && date.getMonth() === month) {
-      records.set(key, entry.attended ? 'present' : 'absent');
-    }
-  });
-
-  for (let i = 0; i < offset; i++) {
-    const blank = document.createElement('div');
-    blank.dataset.calendarDay = 'true';
-    blank.className = 'calendar-empty';
-    blank.setAttribute('aria-hidden', 'true');
-    grid.appendChild(blank);
-  }
-
-  for (let day = 1; day <= totalDays; day++) {
-    const cell = document.createElement('div');
-    const key = [
-      year,
-      String(month + 1).padStart(2, '0'),
-      String(day).padStart(2, '0')
-    ].join('-');
-
-    const status = records.get(key) || 'none';
-
-    cell.dataset.calendarDay = 'true';
-    const today = new Date();
-    const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === day;
-    cell.className = 'calendar-day ' + status + (isToday ? ' is-today' : '');
-    cell.dataset.date = key;
-    cell.dataset.status = status;
-    cell.setAttribute('role', 'button');
-    cell.setAttribute('tabindex', '0');
-    cell.textContent = day;
-
-    cell.setAttribute(
-      'aria-label',
-      day + ' ' + heading.textContent + ': ' +
-      (status === 'none' ? 'No record' : status)
-    );
-
-    grid.appendChild(cell);
-  }
+ const grid=$('attendanceCalendar'),heading=$('calendarMonth');if(!grid||!heading||!current)return;
+ const year=calendarDate.getFullYear(),month=calendarDate.getMonth();
+ heading.textContent=calendarDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ grid.querySelectorAll('[data-calendar-day]').forEach(day=>day.remove());
+ const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),records=new Map();
+ current.history.forEach(entry=>{const key=entry.dateKey||(()=>{const d=new Date(entry.at);return Number.isNaN(d.getTime())?'':[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')})();if(!key||!key.startsWith(year+'-'+String(month+1).padStart(2,'0')))return;const v=records.get(key)||{p:0,a:0};if(entry.status==='no_class'){}else if(entry.attended)v.p++;else v.a++;records.set(key,v)});
+ Object.keys(current.dayNotes||{}).forEach(key=>{if(key.startsWith(year+'-'+String(month+1).padStart(2,'0'))&&!records.has(key))records.set(key,{p:0,a:0,noClass:true})});
+ for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.dataset.calendarDay='true';blank.className='calendar-empty';blank.setAttribute('aria-hidden','true');grid.appendChild(blank)}
+ for(let day=1;day<=total;day++){const key=[year,String(month+1).padStart(2,'0'),String(day).padStart(2,'0')].join('-'),v=records.get(key),status=!v?'none':v.noClass?'no-class':v.p&&v.a?'mixed':v.p?'present':'absent',cell=document.createElement('div'),today=new Date(),isToday=today.getFullYear()===year&&today.getMonth()===month&&today.getDate()===day;
+ cell.dataset.calendarDay='true';cell.className='calendar-day '+status+(isToday?' is-today':'');cell.dataset.date=key;cell.dataset.status=status;cell.setAttribute('role','button');cell.setAttribute('tabindex','0');cell.textContent=day;
+ cell.setAttribute('aria-label',key+': '+(v?(v.noClass?'No classes':v.p+' attended, '+v.a+' missed'):'No record'));if(v&&!v.noClass){const count=document.createElement('small');count.className='calendar-day-count';count.textContent=(v.p+v.a)+' cls';cell.appendChild(count)}grid.appendChild(cell)}
 }
-
-
-function openCalendarEditor(key) {
-  if (!current) return;
-  editingCalendarKey = key;
-  const date = new Date(key + 'T12:00:00');
-  $('calendarDialogDate').textContent = date.toLocaleDateString(undefined, {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-  });
-  $('calendarDialog').showModal();
+let dailyEditorRows=[];
+function makeDailyRow(status='attended',extra=false){
+ const row=document.createElement('div');row.className='daily-class-row'+(extra?' extra':'');row.dataset.extra=extra?'1':'0';
+ const n=dailyEditorRows.length+1;row.innerHTML='<b>CLASS '+n+(extra?' · EXTRA':'')+'</b><select aria-label="Class '+n+' status"><option value="attended">✓ Attended</option><option value="missed">× Missed</option><option value="no_class">— Class not held</option></select><button type="button" class="remove-daily-class" aria-label="Remove class">×</button>';
+ row.querySelector('select').value=status;row.querySelector('button').addEventListener('click',()=>{row.remove();renumberDailyRows()});$('dailyClassRows').appendChild(row);dailyEditorRows.push(row);renumberDailyRows();
 }
-
-function setCalendarDateStatus(status) {
-  if (!current || !editingCalendarKey) return;
-  const key = editingCalendarKey;
-  const managedIndex = current.history.findIndex(entry => entry.calendarManaged && entry.dateKey === key);
-  const existing = managedIndex >= 0 ? current.history[managedIndex] : null;
-  const date = new Date(key + 'T12:00:00');
-  const at = date.toISOString();
-
-  if (existing) {
-    if (existing.attended !== (status === 'present')) {
-      current.attended += status === 'present' ? 1 : -1;
-      current.history[managedIndex] = {
-        ...existing, attended: status === 'present',
-        note: status === 'present' ? 'Calendar: Present' : 'Calendar: Absent', at
-      };
-    }
-  } else {
-    current.held += 1;
-    if (status === 'present') current.attended += 1;
-    current.history.push({
-      id: makeId(), attended: status === 'present',
-      note: status === 'present' ? 'Calendar: Present' : 'Calendar: Absent',
-      at, dateKey: key, calendarManaged: true
-    });
-  }
-
-  saveAll();
-  $('calendarDialog').close();
-  selectSubject(current.id);
-  toast(status === 'present' ? 'Date marked present.' : 'Date marked absent.');
+function renumberDailyRows(){dailyEditorRows=[...$('dailyClassRows').querySelectorAll('.daily-class-row')];dailyEditorRows.forEach((r,i)=>{r.querySelector('b').textContent='CLASS '+(i+1)+(r.dataset.extra==='1'?' · EXTRA':'');r.querySelector('select').setAttribute('aria-label','Class '+(i+1)+' status')});$('dailyClassCount').value=dailyEditorRows.filter(r=>r.dataset.extra!=='1').length}
+function buildDailyRows(count,statuses=[]){$('dailyClassRows').innerHTML='';dailyEditorRows=[];for(let i=0;i<count;i++)makeDailyRow(statuses[i]||'attended')}
+function openCalendarEditor(key){
+ if(!current)return;editingCalendarKey=key;const date=new Date(key+'T12:00:00');
+ $('calendarDialogDate').textContent=date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const entries=current.history.filter(e=>e.calendarManaged&&e.dateKey===key);
+ if(entries.length){buildDailyRows(entries.length,entries.map(e=>e.status||(e.attended?'attended':'missed')))}
+ else if(current.dayNotes&&current.dayNotes[key]==='no_class'){buildDailyRows(1,['no_class'])}
+ else buildDailyRows(1);
+ $('calendarDialog').showModal();
 }
-
-function clearCalendarDate() {
-  if (!current || !editingCalendarKey) return;
-  const key = editingCalendarKey;
-  const index = current.history.findIndex(entry => entry.calendarManaged && entry.dateKey === key);
-  if (index >= 0) {
-    const [entry] = current.history.splice(index, 1);
-    current.held = Math.max(0, current.held - 1);
-    if (entry.attended) current.attended = Math.max(0, current.attended - 1);
-    saveAll();
-  }
-  $('calendarDialog').close();
-  selectSubject(current.id);
-  toast('Calendar record cleared.');
+function applyDailyClassCount(){
+ const n=Math.max(0,Math.min(20,Math.trunc(Number($('dailyClassCount').value)||0)));
+ const existing=[...$('dailyClassRows').querySelectorAll('.daily-class-row')].map(r=>r.querySelector('select').value);
+ buildDailyRows(n,existing);
+}
+function saveCalendarDay(){
+ if(!current||!editingCalendarKey)return;
+ const key=editingCalendarKey,rows=[...$('dailyClassRows').querySelectorAll('.daily-class-row')],old=current.history.filter(e=>e.calendarManaged&&e.dateKey===key);
+ const oldHeld=old.filter(e=>e.status!=='no_class').length,oldAtt=old.filter(e=>e.status==='attended'||(e.status==null&&e.attended)).length;
+ const statuses=rows.map(r=>r.querySelector('select').value),newHeld=statuses.filter(s=>s!=='no_class').length,newAtt=statuses.filter(s=>s==='attended').length;
+ current.held=Math.max(0,current.held-oldHeld+newHeld);current.attended=Math.max(0,current.attended-oldAtt+newAtt);
+ current.history=current.history.filter(e=>!(e.calendarManaged&&e.dateKey===key));
+ const date=new Date(key+'T12:00:00'),at=date.toISOString();
+ statuses.forEach((status,i)=>current.history.push({id:makeId(),attended:status==='attended',status,note:status==='no_class'?'Class not held':(rows[i].dataset.extra==='1'?'Extra class: ':'Class ')+(status==='attended'?'Attended':'Missed'),at,dateKey:key,calendarManaged:true,extra:rows[i].dataset.extra==='1'}));
+ current.dayNotes=current.dayNotes||{};if(statuses.length&&statuses.every(s=>s==='no_class'))current.dayNotes[key]='no_class';else delete current.dayNotes[key];
+ saveAll();$('calendarDialog').close();selectSubject(current.id);toast('Daily class schedule saved.');
+}
+function clearCalendarDate(){
+ if(!current||!editingCalendarKey)return;const key=editingCalendarKey,old=current.history.filter(e=>e.calendarManaged&&e.dateKey===key);
+ current.held=Math.max(0,current.held-old.filter(e=>e.status!=='no_class').length);current.attended=Math.max(0,current.attended-old.filter(e=>e.status==='attended'||(e.status==null&&e.attended)).length);
+ current.history=current.history.filter(e=>!(e.calendarManaged&&e.dateKey===key));if(current.dayNotes)delete current.dayNotes[key];saveAll();$('calendarDialog').close();selectSubject(current.id);toast('Day cleared.');
 }
 
 function changeCalendarMonth(amount) {
@@ -693,6 +612,9 @@ function wireEvents() {
     button.addEventListener('click', () => setCalendarDateStatus(button.dataset.calendarStatus));
   });
   $('clearCalendarDate').addEventListener('click', clearCalendarDate);
+  $('saveCalendarDay').addEventListener('click', saveCalendarDay);
+  $('setDailyClasses').addEventListener('click', applyDailyClassCount);
+  $('addExtraClass').addEventListener('click', () => makeDailyRow('attended', true));
   $('cancelCalendarEdit').addEventListener('click', () => $('calendarDialog').close());
 
   $('calendarPrev').addEventListener('click', () => {

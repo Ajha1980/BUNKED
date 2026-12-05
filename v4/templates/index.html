@@ -175,7 +175,6 @@ body.light .calendar-section #attendanceCalendar>.calendar-day.absent{background
     
 <section class="v4-panel" id="heatmapPanel"><div class="eyebrow">08 / CONSISTENCY MAP</div><div class="v4-head"><h2>Attendance heatmap.</h2><select id="heatmapSubject" aria-label="Heatmap subject"></select></div><div class="heat-legend"><span>LESS</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>MORE</span></div><div id="heatmapGrid" class="heatmap-grid"></div><p class="v4-muted">Each tile represents a date with a recorded class. Select a subject to filter.</p></section>
 <section class="v4-panel" id="analyticsPanel"><div class="eyebrow">09 / SEMESTER INTELLIGENCE</div><h2>Smart analytics.</h2><div id="analyticsSummary" class="analytics-cards"></div><div class="analytics-chart-wrap"><div class="chart-title">MONTHLY ATTENDANCE</div><div id="monthlyChart" class="monthly-chart"></div></div></section>
-<section class="v4-panel" id="achievementsPanel"><div class="eyebrow">10 / KEEP SHOWING UP</div><div class="v4-head"><h2>Achievements & XP.</h2><div class="xp-total" id="xpTotal">0 XP</div></div><div class="level-track"><div><b id="levelName">LEVEL 1 · STARTER</b><span id="xpNext">0 / 100 XP</span></div><div class="level-bar"><i id="levelFill"></i></div></div><div id="achievementGrid" class="achievement-grid"></div></section>
 <nav class="mobile-dock" aria-label="Quick navigation"><a href="#dashboard">HOME</a><a href="#heatmapPanel">HEATMAP</a><a href="#analyticsPanel">STATS</a><a href="#achievementsPanel">AWARDS</a><a href="#calendarPanel">CALENDAR</a></nav>
 \n<section class="historysection">
       <div><div class="eyebrow">06 / YOUR PAPER TRAIL</div><h2>Recent class log.</h2></div>
@@ -196,7 +195,7 @@ body.light .calendar-section #attendanceCalendar>.calendar-day.absent{background
         <button type="button" class="calendar-choice absent-choice" data-calendar-status="absent">× MARK ABSENT</button>
       </div>
       <div class="dialogactions">
-        <button type="button" class="textbtn" id="clearCalendarDate">CLEAR RECORD</button>
+        <button type="button" class="textbtn" id="clearCalendarDate">CLEAR DAY</button><button type="button" class="bluebtn" id="saveCalendarDay">SAVE DAY ↗</button>
         <button type="button" class="textbtn" id="cancelCalendarEdit">CLOSE</button>
       </div>
     </form>
