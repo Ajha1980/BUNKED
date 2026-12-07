@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.1.0
+- Added a custom sand-to-charcoal BUNKED brand mark with an orbit stroke and star detail.
+- Replaced the plain text-only navigation logo with a responsive branded lockup.
+- Added matching SVG browser favicon and Apple touch icon.
+- Added Open Graph title, description and image metadata.
+- Updated the Flask health endpoint version to 3.1.0.
+
 ## v3.0.9
 - Calendar dates can be tapped or keyboard-selected to mark present/absent or clear a calendar-managed record.
 - Calendar changes update attendance totals, recent history and bunk budget.

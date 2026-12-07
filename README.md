@@ -28,11 +28,11 @@ The project has evolved through three versions, with each version introducing im
 |---|---|---|
 | [`v1/`](v1/) | V1.0.0 | Original standalone HTML calculator |
 | [`v2/`](v2/) | V2.1.1 | Flask + SQLite multi-subject dashboard |
-| [`v3/`](v3/) | V3.0.5 | Responsive dashboard with attendance history, forecasts, themes, Sound Deck, and custom sound packs |
+| [`v3/`](v3/) | V3.1.0 | Responsive dashboard with attendance history, forecasts, themes, Sound Deck, and custom sound packs |
 
 Each version is maintained in its own folder. V2 remains unchanged as the V2 codebase, while V3 is maintained separately.
 
-## Features
+## Latest release — V3.1.0\n\n- Added a custom BUNKED gradient brand mark and matching browser favicon.\n- Updated the navigation lockup with a sand-to-charcoal identity, subtle hover motion, and mobile sizing.\n- Added social sharing metadata for cleaner link previews.\n\n## Features
 
 - **Attendance Tracking:** Monitor attendance across multiple subjects.
 - **Bunk Budget Calculator:** Understand how many classes can be missed while maintaining the required attendance percentage.
