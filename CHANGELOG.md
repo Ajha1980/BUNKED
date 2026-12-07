@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.1.1
+- Redesigned the attendance calendar as a premium sand-and-charcoal dashboard panel.
+- Added live monthly present, absent and recorded-day summary counters.
+- Added rounded status tiles, subtle depth, hover states, a clearer today marker and responsive mobile sizing.
+- Removed the old inline calendar overrides and versioned the refreshed CSS and JavaScript assets.
+- Renumbered the calendar and recent-history sections to match their page order.
+
 ## v3.1.0
 - Added a custom sand-to-charcoal BUNKED brand mark with an orbit stroke and star detail.
 - Replaced the plain text-only navigation logo with a responsive branded lockup.
