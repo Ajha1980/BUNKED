@@ -11,16 +11,16 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style-v4.css">
   <style id="bunked-calendar-critical">
-.calendar-section{display:block!important;width:100%!important;overflow:hidden!important;margin:20px 0 35px!important;padding:clamp(16px,3vw,28px)!important;background:var(--panel-bg)!important;color:var(--panel-ink)!important;border:1px solid var(--line-strong)!important}
+.calendar-section{display:block!important;width:100%!important;overflow:hidden!important;margin:20px 0 35px!important;padding:clamp(16px,3vw,28px)!important;background:var(--panel-bg)!important;color:var(--panel-ink)!important;border:1px solid var(--line-strong)!important;border-radius:18px!important}
 .calendar-section h2{font:600 26px 'Space Grotesk',sans-serif!important;margin:12px 0 22px!important}
 .calendar-section .calendar-toolbar{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;gap:12px!important;margin:22px 0 18px!important}
 .calendar-section .calendar-toolbar h3{display:block!important;text-align:center!important;margin:0!important;font:600 clamp(17px,2vw,21px) 'Space Grotesk',sans-serif!important;color:var(--panel-ink)!important}
-.calendar-section .calendar-toolbar button{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border:1px solid var(--line-strong)!important;border-radius:2px!important;background:transparent!important;color:var(--panel-ink)!important;font:22px 'DM Sans',sans-serif!important;cursor:pointer!important}
+.calendar-section .calendar-toolbar button{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;padding:0!important;border:1px solid var(--line-strong)!important;border-radius:12px!important;background:transparent!important;color:var(--panel-ink)!important;font:22px 'DM Sans',sans-serif!important;cursor:pointer!important}
 .calendar-section .calendar-toolbar button:hover{background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important}
 .calendar-section #attendanceCalendar{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-flow:row!important;align-items:stretch!important;gap:clamp(4px,.8vw,9px)!important;width:100%!important;text-align:center!important}
 .calendar-section #attendanceCalendar>div{display:grid!important;place-items:center!important;min-width:0!important;width:auto!important;min-height:0!important;padding:0!important;border:0!important;font:500 12px 'DM Mono',monospace!important}
 .calendar-section #attendanceCalendar>div:nth-child(-n+7){min-height:34px!important;color:var(--blue)!important;font:500 10px 'DM Mono',monospace!important;letter-spacing:1.2px!important}
-.calendar-section #attendanceCalendar>.calendar-empty,.calendar-section #attendanceCalendar>.calendar-day{min-height:clamp(38px,5vw,58px)!important;border:1px solid var(--line)!important;background:rgba(255,255,255,.025)!important;color:var(--panel-ink)!important;font:500 13px 'DM Sans',sans-serif!important}
+.calendar-section #attendanceCalendar>.calendar-empty,.calendar-section #attendanceCalendar>.calendar-day{min-height:clamp(38px,5vw,58px)!important;border:1px solid var(--line)!important;border-radius:12px!important;background:rgba(255,255,255,.025)!important;color:var(--panel-ink)!important;font:500 13px 'DM Sans',sans-serif!important}
 .calendar-section #attendanceCalendar>.calendar-empty{border-color:transparent!important;background:transparent!important}
 .calendar-section #attendanceCalendar>.calendar-day.present{background:rgba(75,201,139,.19)!important;border-color:rgba(75,201,139,.65)!important;color:#75e0ad!important}
 .calendar-section #attendanceCalendar>.calendar-day.absent{background:rgba(237,83,101,.18)!important;border-color:rgba(237,83,101,.65)!important;color:#ff8794!important}
@@ -173,9 +173,8 @@ body.light .calendar-section #attendanceCalendar>.calendar-day.absent{background
 </section>
 
     
-<section class="v4-panel" id="heatmapPanel"><div class="eyebrow">08 / CONSISTENCY MAP</div><div class="v4-head"><h2>Attendance heatmap.</h2><select id="heatmapSubject" aria-label="Heatmap subject"></select></div><div class="heat-legend"><span>LESS</span><i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>MORE</span></div><div id="heatmapGrid" class="heatmap-grid"></div><p class="v4-muted">Each tile represents a date with a recorded class. Select a subject to filter.</p></section>
 <section class="v4-panel" id="analyticsPanel"><div class="eyebrow">09 / SEMESTER INTELLIGENCE</div><h2>Smart analytics.</h2><div id="analyticsSummary" class="analytics-cards"></div><div class="analytics-chart-wrap"><div class="chart-title">MONTHLY ATTENDANCE</div><div id="monthlyChart" class="monthly-chart"></div></div></section>
-<nav class="mobile-dock" aria-label="Quick navigation"><a href="#dashboard">HOME</a><a href="#heatmapPanel">HEATMAP</a><a href="#analyticsPanel">STATS</a><a href="#calendarPanel">CALENDAR</a></nav>
+<nav class="mobile-dock" aria-label="Quick navigation"><a href="#dashboard">HOME</a><a href="#analyticsPanel">STATS</a><a href="#calendarPanel">CALENDAR</a></nav>
 \n<section class="historysection">
       <div><div class="eyebrow">06 / YOUR PAPER TRAIL</div><h2>Recent class log.</h2></div>
       <div class="historytools"><span id="historyCount">0 ENTRIES</span><button class="textbtn" id="refreshHistory" type="button">REFRESH ↻</button></div>
@@ -193,7 +192,7 @@ body.light .calendar-section #attendanceCalendar>.calendar-day.absent{background
       <div class="calendar-class-editor">
         <div class="calendar-class-toolbar"><label for="dailyClassCount">Regular classes today</label><input id="dailyClassCount" type="number" min="0" max="20" value="1"><button type="button" id="setDailyClasses">SET COUNT</button></div>
         <div id="dailyClassRows"></div>
-        <button type="button" id="addExtraClass" class="calendar-extra">＋ ADD EXTRA CLASS</button>
+        <div class="calendar-add-actions"><button type="button" id="addExtraClass" class="calendar-extra">＋ ADD EXTRA CLASS</button><button type="button" id="addLabClass" class="calendar-extra">＋ ADD LAB</button></div>
         <p class="calendar-help">Choose Attended, Missed or Class not held for each slot. No-class slots do not affect attendance.</p>
       </div>
       <div class="dialogactions"><button type="button" class="textbtn" id="clearCalendarDate">CLEAR DAY</button><button type="button" class="bluebtn" id="saveCalendarDay">SAVE DAY ↗</button><button type="button" class="textbtn" id="cancelCalendarEdit">CLOSE</button></div>
