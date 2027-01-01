@@ -2,7 +2,7 @@
 
 A multi-version attendance tracker and bunk-budget calculator that helps students monitor attendance, track classes, and plan their bunk allowance.
 
-**Current live website — V4:** [Open BUNKED V4](https://bunked-v4-preview-arp21.vercel.app)  
+**Current live website — V4:** [Open BUNKED V4](https://bunked-arp21.vercel.app)  
 **V4 source:** [Browse V4](v4/)
 
 ## Table of Contents
@@ -36,7 +36,7 @@ V4 is the current live version. V1–V3 remain available as earlier versions.
 
 ## V4 — Current live release
 
-**[Launch BUNKED V4](https://bunked-v4-preview-arp21.vercel.app)**
+**[Launch BUNKED V4](https://bunked-arp21.vercel.app)**
 
 V4 includes:
 
@@ -74,7 +74,7 @@ python app.py
 
 Open the local development address printed by Flask (normally `http://127.0.0.1:5000`).
 
-**Live deployment:** [Open BUNKED V4](https://bunked-v4-preview-arp21.vercel.app)
+**Live deployment:** [Open BUNKED V4](https://bunked-arp21.vercel.app)
 
 ## Storage and backups
 
