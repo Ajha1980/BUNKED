@@ -4,7 +4,7 @@ const KEY='bunked.v3.subjects';
 const $=id=>document.getElementById(id);
 const safe=fn=>{try{fn()}catch(e){console.error('BUNKED V4:',e)}};
 const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}};
-const dateKey=x=>{const d=new Date(x);return Number.isNaN(d.getTime())?'':d.toISOString().slice(0,10)};
+const dateKey=x=>{if(typeof x==='string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(x))return x;const d=new Date(x);return Number.isNaN(d.getTime())?'':[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const allEntries=subjects=>subjects.flatMap(s=>(s.history||[]).map(e=>({...e,subjectId:s.id,subjectName:s.name}))).filter(e=>dateKey(e.at));
 function renderHeat(){
  const subjects=read(),select=$('heatmapSubject'),old=select.value;
@@ -19,7 +19,7 @@ function renderAnalytics(){
  const subjects=read(),entries=allEntries(subjects).filter(e=>e.status!=='no_class'),p=entries.filter(e=>e.attended).length,a=entries.length-p,pct=entries.length?p/entries.length*100:0;
  const totals=subjects.reduce((o,s)=>({held:o.held+(+s.held||0),att:o.att+(+s.attended||0)}),{held:0,att:0});
  $('analyticsSummary').innerHTML=[['OVERALL ATTENDANCE',totals.held?(totals.att/totals.held*100).toFixed(1)+'%':'—'],['CLASSES LOGGED',entries.length],['PRESENT LOGS',p],['ABSENT LOGS',a]].map(x=>'<div class="analytics-stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
- const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),arr=entries.filter(e=>dateKey(e.at).startsWith(k)),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;months.push({label:d.toLocaleString(undefined,{month:'short'}),rate,count:arr.length})}
+ const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),arr=entries.filter(e=>(e.dateKey||dateKey(e.at)).startsWith(k)),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;months.push({label:d.toLocaleString(undefined,{month:'short'}),rate,count:arr.length})}
  $('monthlyChart').innerHTML=months.map(m=>'<div class="month-bar"><div class="bar-track"><i style="height:'+m.rate+'%"></i></div><b>'+Math.round(m.rate)+'%</b><small>'+m.label+'</small></div>').join('');
 }
 
