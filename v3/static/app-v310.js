@@ -497,11 +497,7 @@ function renderCalendar() {
   current.history.forEach(entry => {
     const date = new Date(entry.at);
     if (Number.isNaN(date.getTime())) return;
-    const key = entry.dateKey || [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0')
-    ].join('-');
+    const key = entry.dateKey || localDateKey(date);
     if (!key.startsWith(year + '-' + String(month + 1).padStart(2, '0'))) return;
     records.set(key, entry.attended ? 'present' : 'absent');
   });
@@ -552,28 +548,60 @@ function openCalendarEditor(key) {
   $('calendarDialog').showModal();
 }
 
+function localDateKey(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
 function setCalendarDateStatus(status) {
   if (!current || !editingCalendarKey) return;
   const key = editingCalendarKey;
-  const managedIndex = current.history.findIndex(entry => entry.calendarManaged && entry.dateKey === key);
-  const existing = managedIndex >= 0 ? current.history[managedIndex] : null;
   const date = new Date(key + 'T12:00:00');
   const at = date.toISOString();
 
-  if (existing) {
-    if (existing.attended !== (status === 'present')) {
-      current.attended += status === 'present' ? 1 : -1;
-      current.history[managedIndex] = {
-        ...existing, attended: status === 'present',
-        note: status === 'present' ? 'Calendar: Present' : 'Calendar: Absent', at
-      };
+  // Prefer a calendar-managed entry. If the day was already logged with the
+  // quick Present/Absent buttons, edit its latest entry instead of counting
+  // the same class a second time.
+  let existingIndex = current.history.findIndex(entry =>
+    entry.calendarManaged && (entry.dateKey || (entry.at && localDateKey(new Date(entry.at))) ) === key
+  );
+  if (existingIndex < 0) {
+    for (let index = 0; index < current.history.length; index += 1) {
+      const entry = current.history[index];
+      const entryDate = new Date(entry.at);
+      if (Number.isNaN(entryDate.getTime())) continue;
+      const entryKey = entry.dateKey || localDateKey(entryDate);
+      if (entryKey !== key) continue;
+      if (existingIndex < 0 || new Date(entry.at) > new Date(current.history[existingIndex].at)) {
+        existingIndex = index;
+      }
     }
+  }
+
+  const existing = existingIndex >= 0 ? current.history[existingIndex] : null;
+  const isPresent = status === 'present';
+  if (existing) {
+    if (existing.attended !== isPresent) {
+      current.attended = Math.max(0, current.attended + (isPresent ? 1 : -1));
+    }
+    current.history[existingIndex] = {
+      ...existing,
+      attended: isPresent,
+      note: isPresent ? 'Calendar: Present' : 'Calendar: Absent',
+      dateKey: key,
+      // Keep the original time for a quick-log entry; calendar-only entries
+      // use local noon so their date stays stable across time zones.
+      at: existing.calendarManaged ? at : existing.at
+    };
   } else {
     current.held += 1;
-    if (status === 'present') current.attended += 1;
+    if (isPresent) current.attended += 1;
     current.history.push({
-      id: makeId(), attended: status === 'present',
-      note: status === 'present' ? 'Calendar: Present' : 'Calendar: Absent',
+      id: makeId(), attended: isPresent,
+      note: isPresent ? 'Calendar: Present' : 'Calendar: Absent',
       at, dateKey: key, calendarManaged: true
     });
   }
