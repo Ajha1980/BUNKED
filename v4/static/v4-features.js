@@ -41,7 +41,8 @@ function renderAnalytics(){
 
 function render(){renderAnalytics()}
 
-document.addEventListener('click',e=>{if(e.target.closest('#presentBtn,#absentBtn,#createSubject,#deleteSubject,[data-calendar-status],#clearCalendarDate,#demoBtn'))setTimeout(render,80)});\ndocument.addEventListener('click',e=>{const btn=e.target.closest('[data-range]');if(!btn)return;document.querySelectorAll('[data-range]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active))});renderAnalytics()});
+document.addEventListener('click',e=>{if(e.target.closest('#presentBtn,#absentBtn,#createSubject,#deleteSubject,[data-calendar-status],#clearCalendarDate,#demoBtn'))setTimeout(render,80)});
+document.addEventListener('click',e=>{const btn=e.target.closest('[data-range]');if(!btn)return;document.querySelectorAll('[data-range]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active))});renderAnalytics()});
 window.addEventListener('storage',render);
 const obs=new MutationObserver(()=>{if($('subjectTabs')?.children.length)render()});obs.observe($('subjectTabs'),{childList:true});
 document.querySelectorAll('.mobile-dock a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.mobile-dock a').forEach(x=>x.classList.toggle('active',x===a))}));
