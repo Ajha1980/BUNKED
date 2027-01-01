@@ -23,8 +23,8 @@ function renderAnalytics(){
  $('monthlyChart').innerHTML=months.map(m=>'<div class="month-bar"><div class="bar-track"><i style="height:'+m.rate+'%"></i></div><b>'+Math.round(m.rate)+'%</b><small>'+m.label+'</small></div>').join('');
 }
 
-function render(){renderHeat();renderAnalytics()}
-document.addEventListener('change',e=>{if(e.target.id==='heatmapSubject')renderHeat()});
+function render(){renderAnalytics()}
+
 document.addEventListener('click',e=>{if(e.target.closest('#presentBtn,#absentBtn,#createSubject,#deleteSubject,[data-calendar-status],#clearCalendarDate,#demoBtn'))setTimeout(render,80)});
 window.addEventListener('storage',render);
 const obs=new MutationObserver(()=>{if($('subjectTabs')?.children.length)render()});obs.observe($('subjectTabs'),{childList:true});
