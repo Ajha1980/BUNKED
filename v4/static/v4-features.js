@@ -26,14 +26,22 @@ function renderAnalytics(){
   {icon:'×',label:'ABSENT LOGS',value:String(a),meta:entries.length?Math.round(a/entries.length*100)+'% of logged classes':'No records yet',tone:'warn',width:entries.length?a/entries.length*100:0}
  ];
  $('analyticsSummary').innerHTML=stats.map(x=>'<article class="analytics-stat '+x.tone+'"><div class="analytics-stat-top"><span class="analytics-icon">'+x.icon+'</span><small>'+x.label+'</small></div><b>'+x.value+'</b><div class="analytics-stat-foot"><span>'+x.meta+'</span></div><div class="analytics-mini-track"><i style="width:'+x.width+'%"></i></div></article>').join('');
- const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),arr=entries.filter(e=>(e.dateKey||dateKey(e.at)).startsWith(k)),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;months.push({label:d.toLocaleString(undefined,{month:'short'}),rate,count:arr.length,active:i===0})}
- const max=Math.max(100,...months.map(m=>m.rate));
- $('monthlyChart').innerHTML=months.map(m=>'<div class="month-bar '+(m.active?'current':'')+'"><div class="month-bar-head"><b>'+Math.round(m.rate)+'%</b><span>'+m.count+' '+(m.count===1?'class':'classes')+'</span></div><div class="bar-track"><i style="height:'+Math.max(m.count?5:2,m.rate/max*100)+'%"></i></div><small>'+m.label+'</small></div>').join('');
+ const mode=document.querySelector('[data-range].active')?.dataset.range||'monthly',points=[];
+ if(mode==='weekly'){
+  const today=new Date();today.setHours(12,0,0,0);
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const key=dateKey(d),arr=entries.filter(e=>(e.dateKey||dateKey(e.at))===key),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;points.push({label:d.toLocaleDateString(undefined,{weekday:'short'}),rate,count:arr.length,active:i===0})}
+ }else{
+  for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),arr=entries.filter(e=>(e.dateKey||dateKey(e.at)).startsWith(k)),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;points.push({label:d.toLocaleString(undefined,{month:'short'}),rate,count:arr.length,active:i===0})}
+ }
+ const max=Math.max(100,...points.map(m=>m.rate));
+ $('monthlyChart').innerHTML=points.map(m=>'<div class="month-bar '+(m.active?'current':'')+'"><div class="month-bar-head"><b>'+Math.round(m.rate)+'%</b><span>'+m.count+' '+(m.count===1?'class':'classes')+'</span></div><div class="bar-track"><i style="height:'+Math.max(m.count?5:2,m.rate/max*100)+'%"></i></div><small>'+m.label+'</small></div>').join('');
+ const title=$('analyticsChartTitle');if(title)title.textContent=mode==='weekly'?'WEEKLY ATTENDANCE':'MONTHLY ATTENDANCE';
+ const hint=$('analyticsChartHint');if(hint)hint.textContent=mode==='weekly'?'LAST 7 DAYS':'LAST 6 MONTHS';
 }
 
 function render(){renderAnalytics()}
 
-document.addEventListener('click',e=>{if(e.target.closest('#presentBtn,#absentBtn,#createSubject,#deleteSubject,[data-calendar-status],#clearCalendarDate,#demoBtn'))setTimeout(render,80)});
+document.addEventListener('click',e=>{if(e.target.closest('#presentBtn,#absentBtn,#createSubject,#deleteSubject,[data-calendar-status],#clearCalendarDate,#demoBtn'))setTimeout(render,80)});\ndocument.addEventListener('click',e=>{const btn=e.target.closest('[data-range]');if(!btn)return;document.querySelectorAll('[data-range]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active))});renderAnalytics()});
 window.addEventListener('storage',render);
 const obs=new MutationObserver(()=>{if($('subjectTabs')?.children.length)render()});obs.observe($('subjectTabs'),{childList:true});
 document.querySelectorAll('.mobile-dock a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.mobile-dock a').forEach(x=>x.classList.toggle('active',x===a))}));
