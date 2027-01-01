@@ -632,3 +632,9 @@ body.light .analytics-stat{background:linear-gradient(150deg,#fff,rgba(47,107,25
 .analytics-chart-hint{margin-top:12px;font:8px 'DM Mono';letter-spacing:1px;color:var(--field-muted)}
 .analytics-chart-wrap .monthly-chart{margin-top:10px}
 @media(max-width:420px){.analytics-range-switch button{padding:7px 9px;font-size:8px}}
+
+/* Analytics range header collision fix */
+.analytics-chart-wrap .chart-title{display:block;flex:1}
+.analytics-chart-wrap .chart-title:after{content:none!important;display:none!important}
+.analytics-chart-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.analytics-chart-hint{display:block}
