@@ -27,6 +27,11 @@ body{margin:0;background:var(--body-bg);color:var(--body-ink);font-family:'DM Sa
 h1{font:700 clamp(54px,7vw,88px)/.96 'Space Grotesk';letter-spacing:-5px;margin:18px 0}
 h1 em{color:var(--blue);font-style:normal}.hero p{max-width:490px;color:var(--body-muted);font-size:15px;line-height:1.7}
 .hero-actions{display:flex;gap:20px;align-items:center;margin-top:25px}
+.backup-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-left:2px}
+.backupbtn{font-size:9px;white-space:nowrap}
+.backupbtn:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+@media(max-width:620px){.hero-actions{flex-wrap:wrap;gap:12px}.backup-actions{width:100%;margin-left:0;gap:16px}}
+
 .bluebtn{border:0;background:var(--blue);color:#fff;padding:13px 17px;font:500 10px 'DM Mono';letter-spacing:1px;cursor:pointer;box-shadow:4px 4px 0 #1745bd;transition:transform .2s,box-shadow .2s,background .2s}
 .bluebtn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #1745bd}.bluebtn:disabled{opacity:.65;cursor:wait;transform:none}
 .textbtn{border:0;background:transparent;color:var(--body-ink);font:10px 'DM Mono';letter-spacing:1px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:8px 0}.textbtn:hover{color:var(--blue)}
