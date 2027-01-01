@@ -4,7 +4,7 @@ const KEY='bunked.v3.subjects';
 const $=id=>document.getElementById(id);
 const safe=fn=>{try{fn()}catch(e){console.error('BUNKED V4:',e)}};
 const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return[]}};
-const dateKey=x=>{if(typeof x==='string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(x))return x;const d=new Date(x);return Number.isNaN(d.getTime())?'':[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const dateKey=x=>{if(typeof x==='string' && /^\d{4}-\d{2}-\d{2}$/.test(x))return x;const d=new Date(x);return Number.isNaN(d.getTime())?'':[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const allEntries=subjects=>subjects.flatMap(s=>(s.history||[]).map(e=>({...e,subjectId:s.id,subjectName:s.name}))).filter(e=>dateKey(e.at));
 function renderHeat(){
  const subjects=read(),select=$('heatmapSubject'),old=select.value;
