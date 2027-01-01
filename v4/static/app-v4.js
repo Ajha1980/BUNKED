@@ -19,6 +19,11 @@ let keyboardPackBuffer = null;
 let keyboardPackPromise = null;
 let lastKeySoundAt = 0;
 
+function localDateKey(date = new Date()) {
+  const value = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(value.getTime())) return '';
+  return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, '0'), String(value.getDate()).padStart(2, '0')].join('-');
+}
 function makeId() {
   if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
   return 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
@@ -452,7 +457,7 @@ function logClass(wasPresent) {
   current.attended = attended + (wasPresent ? 1 : 0);
   current.target = target;
   current.name = $('subjectName').value.trim().slice(0, 48) || current.name;
-  current.history.push({ id: makeId(), attended: wasPresent, status: wasPresent ? 'attended' : 'missed', note: wasPresent ? 'Attended' : 'Absent', at: new Date().toISOString(), dateKey: new Date().toISOString().slice(0,10) });
+  current.history.push({ id: makeId(), attended: wasPresent, status: wasPresent ? 'attended' : 'missed', note: wasPresent ? 'Attended' : 'Absent', at: new Date().toISOString(), dateKey: localDateKey() });
   if (saveAll()) {
     selectSubject(current.id);
     toast(wasPresent ? 'Class marked attended.' : 'Absence logged.');
@@ -486,7 +491,7 @@ function renderCalendar() {
  heading.textContent=calendarDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
  grid.querySelectorAll('[data-calendar-day]').forEach(day=>day.remove());
  const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),records=new Map();
- current.history.forEach(entry=>{const key=entry.dateKey||(()=>{const d=new Date(entry.at);return Number.isNaN(d.getTime())?'':[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')})();if(!key||!key.startsWith(year+'-'+String(month+1).padStart(2,'0')))return;const v=records.get(key)||{p:0,a:0};if(entry.status==='no_class')v.noClass=true;else if(entry.attended)v.p++;else v.a++;records.set(key,v)});
+ current.history.forEach(entry=>{const key=entry.dateKey||(()=>{return localDateKey(entry.at)})();if(!key||!key.startsWith(year+'-'+String(month+1).padStart(2,'0')))return;const v=records.get(key)||{p:0,a:0};if(entry.status==='no_class')v.noClass=true;else if(entry.attended)v.p++;else v.a++;records.set(key,v)});
  Object.keys(current.dayNotes||{}).forEach(key=>{if(key.startsWith(year+'-'+String(month+1).padStart(2,'0'))&&!records.has(key))records.set(key,{p:0,a:0,noClass:true})});
  for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.dataset.calendarDay='true';blank.className='calendar-empty';blank.setAttribute('aria-hidden','true');grid.appendChild(blank)}
  for(let day=1;day<=total;day++){const key=[year,String(month+1).padStart(2,'0'),String(day).padStart(2,'0')].join('-'),v=records.get(key),status=!v?'none':v.noClass?'no-class':v.p&&v.a?'mixed':v.p?'present':'absent',cell=document.createElement('div'),today=new Date(),isToday=today.getFullYear()===year&&today.getMonth()===month&&today.getDate()===day;
