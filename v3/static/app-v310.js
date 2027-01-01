@@ -279,6 +279,102 @@ function saveAll() {
     return false;
   }
 }
+function exportBackup() {
+  const backup = {
+    app: 'BUNKED',
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    subjects
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = 'bunked-backup-' + stamp + '.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  toast('Backup exported. Keep the file somewhere safe.');
+}
+
+function validateBackup(payload) {
+  const records = Array.isArray(payload) ? payload : payload && payload.subjects;
+  if (!Array.isArray(records) || records.length < 1 || records.length > 100) {
+    throw new Error('This backup must contain between 1 and 100 subjects.');
+  }
+  const ids = new Set();
+  const clean = records.map((subject) => {
+    if (!subject || typeof subject !== 'object' || Array.isArray(subject)) {
+      throw new Error('The backup contains an invalid subject.');
+    }
+    const name = typeof subject.name === 'string' ? subject.name.trim() : '';
+    const held = Number(subject.held);
+    const attended = Number(subject.attended);
+    const target = Number(subject.target);
+    if (!name || name.length > 48 ||
+        !Number.isInteger(held) || held < 0 ||
+        !Number.isInteger(attended) || attended < 0 || attended > held ||
+        !Number.isFinite(target) || target < 50 || target > 95) {
+      throw new Error('A subject has invalid attendance numbers or settings.');
+    }
+    if (subject.history !== undefined && !Array.isArray(subject.history)) {
+      throw new Error('A subject has an invalid class history.');
+    }
+    const history = (subject.history || []).map((entry) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+        throw new Error('The backup contains an invalid history entry.');
+      }
+      if (entry.at && Number.isNaN(new Date(entry.at).getTime())) {
+        throw new Error('The backup contains an invalid class date.');
+      }
+      return { ...entry };
+    });
+    let id = typeof subject.id === 'string' && subject.id ? subject.id : makeId();
+    if (ids.has(id)) id = makeId();
+    ids.add(id);
+    return {
+      id, name, held, attended, target,
+      history,
+      createdAt: subject.createdAt && !Number.isNaN(new Date(subject.createdAt).getTime())
+        ? subject.createdAt : new Date().toISOString()
+    };
+  });
+  return clean;
+}
+
+async function importBackupFile(file) {
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    toast('Backup file is too large (maximum 2 MB).');
+    return;
+  }
+  try {
+    const payload = JSON.parse(await file.text());
+    if (payload && !Array.isArray(payload) && payload.app && payload.app !== 'BUNKED') {
+      throw new Error('This file is not a BUNKED backup.');
+    }
+    if (payload && !Array.isArray(payload) && payload.formatVersion && payload.formatVersion !== 1) {
+      throw new Error('This backup version is not supported.');
+    }
+    const imported = validateBackup(payload);
+    const confirmed = window.confirm(
+      'Import ' + imported.length + ' subject(s)? This replaces the attendance data currently saved in this browser. Export a backup first if you may need the current data.'
+    );
+    if (!confirmed) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+    loadAll();
+    selectSubject(activeId);
+    toast('Backup imported successfully.');
+  } catch (error) {
+    console.error('BUNKED backup import failed:', error);
+    toast(error instanceof SyntaxError ? 'That file is not valid JSON.' : (error.message || 'Could not import this backup.'));
+  } finally {
+    $('backupFile').value = '';
+  }
+}
+
 function createSubjectRecord(name, held = 0, attended = 0, target = 75) {
   return { id: makeId(), name, held, attended, target, history: [], createdAt: new Date().toISOString() };
 }
@@ -724,6 +820,12 @@ $('calendarNext').addEventListener('click', () => {
     saveAll();
     selectSubject(activeId);
     toast('Subject and its class log deleted.');
+  });
+  $('exportBackup').addEventListener('click', exportBackup);
+  $('importBackup').addEventListener('click', () => $('backupFile').click());
+  $('backupFile').addEventListener('change', (event) => {
+    const file = event.target.files && event.target.files[0];
+    importBackupFile(file);
   });
   $('demoBtn').addEventListener('click', () => {
     const demo = createSubjectRecord('Demo — Physics', 32, 25, 75);
