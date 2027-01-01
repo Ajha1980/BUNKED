@@ -648,3 +648,44 @@ body.light .analytics-stat{background:linear-gradient(150deg,#fff,rgba(47,107,25
 .analytics-week-picker button{border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:rgba(128,128,128,.07);color:var(--field-muted);font:9px 'DM Mono';cursor:pointer}
 .analytics-week-picker button.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(47,107,255,.2)}
 #monthlyChart .month-bar small{white-space:nowrap}
+
+/* V4.1 — consistent rounded geometry across the entire interface */
+:root{
+  --radius-panel:18px;
+  --radius-card:15px;
+  --radius-control:10px;
+  --radius-small:7px;
+}
+.editor,.outcome,.darkcard,.calendar-section,#analyticsPanel,
+.analytics-chart-wrap,.sounddeck,.historysection,.formula{
+  border-radius:var(--radius-panel);
+}
+.analytics-stat,.analytics-chart-wrap,.equation,.paperclip,
+.dialogactions,.calendar-section #attendanceCalendar,
+.calendar-section .calendar-grid{
+  border-radius:var(--radius-card);
+}
+.tab,.iconbtn,.bluebtn,.sounddeck-trigger,.calendar-toolbar button,
+.calendar-section .calendar-toolbar button,.calendar-day,
+.calendar-section #attendanceCalendar>.calendar-day,
+.stepper,.logactions button,.status,.deck-tests button,
+.channel-icon,.deck-tests,.dialogactions button,
+dialog,.toast,.paper,.field input,.field select,.field textarea,
+select,input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+textarea,.historyrow,.paperclip,.meter,.sound-meter{
+  border-radius:var(--radius-control);
+}
+.calendar-grid>div,.calendar-section .calendar-grid>div,
+.calendar-section .calendar-toolbar button,.calendar-section #attendanceCalendar>.calendar-day{
+  border-radius:var(--radius-control);
+}
+.analytics-icon,.channel-check,.deck-tests button,.deck-switch{
+  border-radius:var(--radius-small);
+}
+.bluebtn,.logactions button,.present,.absent{overflow:hidden}
+.editor,.outcome,.darkcard,.calendar-section,#analyticsPanel,
+.analytics-chart-wrap,.sounddeck,dialog{overflow:hidden}
+@media(max-width:560px){
+  .editor,.outcome,.darkcard,.calendar-section,#analyticsPanel,
+  .analytics-chart-wrap,.sounddeck,dialog{border-radius:14px}
+}
