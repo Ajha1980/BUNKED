@@ -2,7 +2,7 @@
 
 A multi-version attendance tracker and bunk-budget calculator that helps students monitor attendance, track classes, and plan their bunk allowance.
 
-**Current live website:** [Open BUNKED V3](https://bunked-arp21.vercel.app)  
+**Current live website — V4:** [Open BUNKED V4](https://bunked-v4-preview-arp21.vercel.app)  
 **V4 source:** [Browse V4](v4/)
 
 ## Table of Contents
@@ -12,7 +12,7 @@ A multi-version attendance tracker and bunk-budget calculator that helps student
 - [Features](#features)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
-- [V3 Storage](#v3-storage)
+- [Storage](#storage)
 - [Sound Packs](#sound-packs)
 - [Contributing](#contributing)
 - [Changelog](#changelog)
@@ -30,84 +30,41 @@ The project has evolved through four versions, with each version introducing imp
 | [`v1/`](v1/) | V1.0.0 | Original standalone HTML calculator |
 | [`v2/`](v2/) | V2.1.1 | Flask + SQLite multi-subject dashboard |
 | [`v3/`](v3/) | V3.1.0 | Responsive dashboard with attendance history, forecasts, themes, Sound Deck, and custom sound packs |
-| [`v4/`](v4/) | V4.0.0 | Interactive attendance calendar, six-month heatmap, semester analytics, XP and achievements, mobile command dock |
+| [`v4/`](v4/) | V4.0.0 | Daily attendance calendar, extra classes and lab slots, weekly/monthly analytics, attendance history, and Sound Deck |
 
-Each version is maintained in its own folder. V1–V3 remain available as historical versions; V4 is the current development focus.
+V4 is the current live version. V1–V3 remain available as earlier versions.
 
-## V4 development status
+## V4 — Current live release
 
-V4 is available in the [`v4/`](v4/) directory and can be run locally. Its data is stored in the current browser's local storage; it does not provide accounts, cross-device sync, or server-side persistence. The production website linked above remains V3 until a V4 deployment is configured and verified.
+**[Launch BUNKED V4](https://bunked-v4-preview-arp21.vercel.app)**
 
-### V4 features
+V4 includes:
 
-- Interactive daily attendance calendar with per-class statuses.
-- Six-month attendance heatmap with subject filtering.
-- Monthly attendance analytics and semester totals.
-- XP, levels, streaks and achievement badges.
-- Responsive mobile navigation and the existing Sound Deck interface.
-
-## Previous release — V3.1.1
-
-- Refreshed the attendance calendar with monthly summary counters and responsive status tiles.
-- Improved calendar navigation, visual states, and mobile sizing.
-- Versioned the updated CSS and JavaScript assets to avoid stale cached files.
-
-## Features
-
-- **Attendance Tracking:** Monitor attendance across multiple subjects.
-- **Bunk Budget Calculator:** Understand how many classes can be missed while maintaining the required attendance percentage.
-- **Attendance History:** Keep track of recorded classes.
-- **Attendance Forecasts:** Explore potential attendance outcomes.
-- **Responsive Interface:** Access the dashboard on desktop and mobile devices.
-- **Themes:** Customize the dashboard's appearance.
-- **Sound Deck:** Personalize the experience with available sound packs.
+- Interactive daily attendance calendar with rounded date tiles.
+- Per-class attendance status: attended, missed, or class not held.
+- Separate extra-class and lab attendance slots.
+- Daily class-count control.
+- Attendance analytics with six-month, this-month (week-by-week), and weekly views.
+- Recent class history and attendance totals.
+- Browser-local data storage and backup import/export.
+- Responsive layout and the BUNKED visual theme.
 
 ## Project Structure
 
 ```text
 BUNKED/
 ├── v1/
-│   └── index.html
 ├── v2/
-│   ├── app.py
-│   └── requirements.txt
 ├── v3/
-│   ├── app.py
-│   └── requirements.txt
-└── CHANGELOG.md
+└── v4/
+    ├── app.py
+    ├── templates/
+    └── static/
 ```
-
-*Note: This is a simplified overview of the repository structure.*
 
 ## Getting Started
 
-### V1 — Standalone Calculator
-
-Open `v1/index.html` directly in your web browser.
-
-### V2 — Flask + SQLite Dashboard
-
-```bash
-cd v2
-python -m pip install -r requirements.txt
-python app.py
-```
-
-### V3 — Current Production Version
-
-```bash
-cd v3
-python -m pip install -r requirements.txt
-python app.py
-```
-
-Open the local development address printed by Flask (normally `http://127.0.0.1:5000`).
-
-**Live Deployment:** [Open BUNKED V3](https://bunked-arp21.vercel.app)
-
-Vercel production deploys from the `v3/` folder.
-
-## V4 — Run locally
+### V4 — Current version
 
 ```bash
 cd v4
@@ -115,22 +72,17 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open `http://127.0.0.1:5000`. V4 currently uses browser-local storage and is not multi-account storage.
+Open the local development address printed by Flask (normally `http://127.0.0.1:5000`).
 
-## V3 Storage
+**Live deployment:** [Open BUNKED V4](https://bunked-v4-preview-arp21.vercel.app)
 
-V3 saves subjects and the class log in the browser's local storage, within the current browser profile.
+## Storage and backups
 
-Data does not automatically synchronize across different devices or browsers.
+V4 stores attendance records in the current browser's local storage. Data does not automatically synchronize between different devices or browsers. Use the in-app backup export/import controls when moving your records.
 
 ## Sound Packs
 
-V3 includes the following user-supplied sound packs:
-
-- **ASMR MOUSE:** By Angel Lozano.
-- **AULA F75 / Leobog Reaper Keyboard:** By samuel quiceno.
-
-Sound settings can be accessed through the Sound Deck.
+The project includes the keyboard and mouse sound assets used by BUNKED. Sound availability depends on the assets included in the selected version.
 
 ## Contributing
 
