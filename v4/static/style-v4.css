@@ -623,3 +623,12 @@ body.light #analyticsPanel{box-shadow:0 18px 50px rgba(40,35,25,.07)}
 body.light .analytics-stat{background:linear-gradient(150deg,#fff,rgba(47,107,255,.025))}
 @media(max-width:780px){.analytics-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-stat{min-height:130px}.monthly-chart{height:205px;gap:7px}.bar-track{height:125px}}
 @media(max-width:420px){.analytics-stat{padding:12px;min-height:122px}.analytics-stat-top{gap:6px}.analytics-stat-top small{font-size:8px}.analytics-icon{width:22px;height:22px}.analytics-chart-wrap{padding:14px 10px}.month-bar-head span{font-size:7px}.bar-track{width:70%;height:112px}.monthly-chart{height:185px}}
+
+/* Analytics chart range selector */
+.analytics-chart-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.analytics-range-switch{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(128,128,128,.08)}
+.analytics-range-switch button{border:0;border-radius:999px;padding:8px 12px;background:transparent;color:var(--field-muted);font:9px 'DM Mono';letter-spacing:.5px;cursor:pointer;transition:background .18s,color .18s}
+.analytics-range-switch button.active{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(47,107,255,.22)}
+.analytics-chart-hint{margin-top:12px;font:8px 'DM Mono';letter-spacing:1px;color:var(--field-muted)}
+.analytics-chart-wrap .monthly-chart{margin-top:10px}
+@media(max-width:420px){.analytics-range-switch button{padding:7px 9px;font-size:8px}}
