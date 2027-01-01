@@ -499,18 +499,18 @@ function renderCalendar() {
  cell.setAttribute('aria-label',key+': '+(v?(v.noClass?'No classes':v.p+' attended, '+v.a+' missed'):'No record'));if(v&&!v.noClass){const count=document.createElement('small');count.className='calendar-day-count';count.textContent=(v.p+v.a)+' cls';cell.appendChild(count)}grid.appendChild(cell)}
 }
 let dailyEditorRows=[];
-function makeDailyRow(status='attended',extra=false){
- const row=document.createElement('div');row.className='daily-class-row'+(extra?' extra':'');row.dataset.extra=extra?'1':'0';
- const n=dailyEditorRows.length+1;row.innerHTML='<b>CLASS '+n+(extra?' · EXTRA':'')+'</b><select aria-label="Class '+n+' status"><option value="attended">✓ Attended</option><option value="missed">× Missed</option><option value="no_class">— Class not held</option></select><button type="button" class="remove-daily-class" aria-label="Remove class">×</button>';
+function makeDailyRow(status='attended',kind='regular'){
+ const row=document.createElement('div');row.className='daily-class-row'+(kind!=='regular'?' '+kind:'');row.dataset.kind=kind;
+ const n=dailyEditorRows.length+1,label=kind==='lab'?'LAB':kind==='extra'?'EXTRA':'CLASS';row.innerHTML='<b>'+label+' '+n+'</b><select aria-label="'+label+' '+n+' status"><option value="attended">✓ Attended</option><option value="missed">× Missed</option><option value="no_class">— Class not held</option></select><button type="button" class="remove-daily-class" aria-label="Remove '+label.toLowerCase()+'">×</button>';
  row.querySelector('select').value=status;row.querySelector('button').addEventListener('click',()=>{row.remove();renumberDailyRows()});$('dailyClassRows').appendChild(row);dailyEditorRows.push(row);renumberDailyRows();
 }
-function renumberDailyRows(){dailyEditorRows=[...$('dailyClassRows').querySelectorAll('.daily-class-row')];dailyEditorRows.forEach((r,i)=>{r.querySelector('b').textContent='CLASS '+(i+1)+(r.dataset.extra==='1'?' · EXTRA':'');r.querySelector('select').setAttribute('aria-label','Class '+(i+1)+' status')});$('dailyClassCount').value=dailyEditorRows.filter(r=>r.dataset.extra!=='1').length}
-function buildDailyRows(count,statuses=[]){$('dailyClassRows').innerHTML='';dailyEditorRows=[];for(let i=0;i<count;i++)makeDailyRow(statuses[i]||'attended')}
+function renumberDailyRows(){dailyEditorRows=[...$('dailyClassRows').querySelectorAll('.daily-class-row')];dailyEditorRows.forEach((r,i)=>{const kind=r.dataset.kind||'regular',label=kind==='lab'?'LAB':kind==='extra'?'EXTRA':'CLASS';r.querySelector('b').textContent=label+' '+(i+1);r.querySelector('select').setAttribute('aria-label',label+' '+(i+1)+' status')});$('dailyClassCount').value=dailyEditorRows.filter(r=>(r.dataset.kind||'regular')==='regular').length}
+function buildDailyRows(count,statuses=[],kinds=[]){$('dailyClassRows').innerHTML='';dailyEditorRows=[];for(let i=0;i<count;i++)makeDailyRow(statuses[i]||'attended',kinds[i]||'regular')}
 function openCalendarEditor(key){
  if(!current)return;editingCalendarKey=key;const date=new Date(key+'T12:00:00');
  $('calendarDialogDate').textContent=date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const entries=current.history.filter(e=>e.calendarManaged&&e.dateKey===key);
- if(entries.length){buildDailyRows(entries.length,entries.map(e=>e.status||(e.attended?'attended':'missed')))}
+ if(entries.length){buildDailyRows(entries.length,entries.map(e=>e.status||(e.attended?'attended':'missed')),entries.map(e=>e.kind||(e.extra?'extra':'regular')))}
  else if(current.dayNotes&&current.dayNotes[key]==='no_class'){buildDailyRows(1,['no_class'])}
  else buildDailyRows(1);
  $('calendarDialog').showModal();
@@ -528,7 +528,7 @@ function saveCalendarDay(){
  current.held=Math.max(0,current.held-oldHeld+newHeld);current.attended=Math.max(0,current.attended-oldAtt+newAtt);
  current.history=current.history.filter(e=>!(e.calendarManaged&&e.dateKey===key));
  const date=new Date(key+'T12:00:00'),at=date.toISOString();
- statuses.forEach((status,i)=>current.history.push({id:makeId(),attended:status==='attended',status,note:status==='no_class'?'Class not held':(rows[i].dataset.extra==='1'?'Extra class: ':'Class ')+(status==='attended'?'Attended':'Missed'),at,dateKey:key,calendarManaged:true,extra:rows[i].dataset.extra==='1'}));
+ statuses.forEach((status,i)=>{const kind=rows[i].dataset.kind||'regular',label=kind==='lab'?'Lab':kind==='extra'?'Extra class':'Class';current.history.push({id:makeId(),attended:status==='attended',status,note:status==='no_class'?'Class not held':label+': '+(status==='attended'?'Attended':'Missed'),at,dateKey:key,calendarManaged:true,kind,extra:kind==='extra'})});
  current.dayNotes=current.dayNotes||{};if(statuses.length&&statuses.every(s=>s==='no_class'))current.dayNotes[key]='no_class';else delete current.dayNotes[key];
  saveAll();$('calendarDialog').close();selectSubject(current.id);toast('Daily class schedule saved.');
 }
@@ -619,7 +619,8 @@ function wireEvents() {
   $('clearCalendarDate').addEventListener('click', clearCalendarDate);
   $('saveCalendarDay').addEventListener('click', saveCalendarDay);
   $('setDailyClasses').addEventListener('click', applyDailyClassCount);
-  $('addExtraClass').addEventListener('click', () => makeDailyRow('attended', true));
+  $('addExtraClass').addEventListener('click', () => makeDailyRow('attended', 'extra'));
+  $('addLabClass').addEventListener('click', () => makeDailyRow('attended', 'lab'));
   $('cancelCalendarEdit').addEventListener('click', () => $('calendarDialog').close());
 
   $('calendarPrev').addEventListener('click', () => {
