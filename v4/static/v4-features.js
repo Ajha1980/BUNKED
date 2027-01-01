@@ -16,11 +16,19 @@ function renderHeat(){
  let out='';for(let w=0;w<27;w++){out+='<div class="heat-week">';for(let d=0;d<7;d++){const x=new Date(start);x.setDate(start.getDate()+w*7+d);const k=dateKey(x),v=map.get(k),level=v?(v.p?Math.min(4,Math.max(1,v.p)):1):0,label=v?(v.p+' present, '+v.a+' absent'):'No record';out+='<span class="heat-cell h'+level+'" title="'+k+': '+label+'"></span>'}out+='</div>'} $('heatmapGrid').innerHTML=out;
 }
 function renderAnalytics(){
- const subjects=read(),entries=allEntries(subjects).filter(e=>e.status!=='no_class'),p=entries.filter(e=>e.attended).length,a=entries.length-p,pct=entries.length?p/entries.length*100:0;
+ const subjects=read(),entries=allEntries(subjects).filter(e=>e.status!=='no_class'),p=entries.filter(e=>e.attended).length,a=entries.length-p;
  const totals=subjects.reduce((o,s)=>({held:o.held+(+s.held||0),att:o.att+(+s.attended||0)}),{held:0,att:0});
- $('analyticsSummary').innerHTML=[['OVERALL ATTENDANCE',totals.held?(totals.att/totals.held*100).toFixed(1)+'%':'—'],['CLASSES LOGGED',entries.length],['PRESENT LOGS',p],['ABSENT LOGS',a]].map(x=>'<div class="analytics-stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
- const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),arr=entries.filter(e=>(e.dateKey||dateKey(e.at)).startsWith(k)),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;months.push({label:d.toLocaleString(undefined,{month:'short'}),rate,count:arr.length})}
- $('monthlyChart').innerHTML=months.map(m=>'<div class="month-bar"><div class="bar-track"><i style="height:'+m.rate+'%"></i></div><b>'+Math.round(m.rate)+'%</b><small>'+m.label+'</small></div>').join('');
+ const overall=totals.held?totals.att/totals.held*100:0;
+ const stats=[
+  {icon:'◉',label:'OVERALL ATTENDANCE',value:totals.held?overall.toFixed(1)+'%':'—',meta:totals.held?(overall>=75?'Above 75% target':'Below 75% target'):'Add class totals to begin',tone:overall>=75?'good':'warn',width:totals.held?Math.min(100,overall):0},
+  {icon:'▤',label:'CLASSES LOGGED',value:String(entries.length),meta:'Recorded sessions',tone:'blue',width:entries.length?100:0},
+  {icon:'✓',label:'PRESENT LOGS',value:String(p),meta:entries.length?Math.round(p/entries.length*100)+'% of logged classes':'No records yet',tone:'good',width:entries.length?p/entries.length*100:0},
+  {icon:'×',label:'ABSENT LOGS',value:String(a),meta:entries.length?Math.round(a/entries.length*100)+'% of logged classes':'No records yet',tone:'warn',width:entries.length?a/entries.length*100:0}
+ ];
+ $('analyticsSummary').innerHTML=stats.map(x=>'<article class="analytics-stat '+x.tone+'"><div class="analytics-stat-top"><span class="analytics-icon">'+x.icon+'</span><small>'+x.label+'</small></div><b>'+x.value+'</b><div class="analytics-stat-foot"><span>'+x.meta+'</span></div><div class="analytics-mini-track"><i style="width:'+x.width+'%"></i></div></article>').join('');
+ const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),arr=entries.filter(e=>(e.dateKey||dateKey(e.at)).startsWith(k)),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;months.push({label:d.toLocaleString(undefined,{month:'short'}),rate,count:arr.length,active:i===0})}
+ const max=Math.max(100,...months.map(m=>m.rate));
+ $('monthlyChart').innerHTML=months.map(m=>'<div class="month-bar '+(m.active?'current':'')+'"><div class="month-bar-head"><b>'+Math.round(m.rate)+'%</b><span>'+m.count+' '+(m.count===1?'class':'classes')+'</span></div><div class="bar-track"><i style="height:'+Math.max(m.count?5:2,m.rate/max*100)+'%"></i></div><small>'+m.label+'</small></div>').join('');
 }
 
 function render(){renderAnalytics()}
