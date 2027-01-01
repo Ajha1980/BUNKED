@@ -642,3 +642,9 @@ body.light .analytics-stat{background:linear-gradient(150deg,#fff,rgba(47,107,25
 .analytics-range-switch{flex-wrap:wrap}
 .analytics-range-switch button{white-space:nowrap}
 @media(max-width:480px){.analytics-range-switch{width:100%;justify-content:space-between}.analytics-range-switch button{flex:1}}
+
+.analytics-week-picker{display:none;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.analytics-week-picker:not(:empty){display:flex}
+.analytics-week-picker button{border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:rgba(128,128,128,.07);color:var(--field-muted);font:9px 'DM Mono';cursor:pointer}
+.analytics-week-picker button.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(47,107,255,.2)}
+#monthlyChart .month-bar small{white-space:nowrap}
