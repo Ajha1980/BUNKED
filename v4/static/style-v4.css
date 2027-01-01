@@ -577,3 +577,11 @@ body.light #calendarDialog{background:#f0e8d9;color:#1e1e1c}
 .calendar-class-editor{margin-top:18px}.calendar-class-toolbar{display:grid;grid-template-columns:1fr 78px auto;align-items:center;gap:9px;margin-bottom:12px}.calendar-class-toolbar label{font:10px 'DM Mono';color:var(--field-muted)}.calendar-class-toolbar input{width:100%;min-width:0;padding:10px;background:var(--editor-bg);color:var(--editor-ink);border:1px solid var(--line-strong)}.calendar-class-toolbar button,.calendar-extra{border:1px solid var(--blue);background:var(--blue);color:white;padding:10px 12px;font:9px 'DM Mono';cursor:pointer;min-height:40px}
 .daily-class-row{display:grid;grid-template-columns:minmax(65px,.7fr) minmax(0,1.3fr) 36px;gap:8px;align-items:center;margin:8px 0;padding:9px;border:1px solid var(--line);background:rgba(128,128,128,.05)}.daily-class-row b{font:9px 'DM Mono';color:var(--field-muted)}.daily-class-row select{width:100%;min-width:0;padding:10px;background:var(--editor-bg);color:var(--editor-ink);border:1px solid var(--field-border);font-size:12px}.remove-daily-class{height:36px;border:1px solid var(--line);background:transparent;color:var(--panel-ink);font-size:20px;cursor:pointer}.daily-class-row.extra{border-color:var(--blue)}.calendar-extra{margin-top:10px;background:transparent;color:var(--blue)}.calendar-help{font:10px 'DM Mono';line-height:1.6;color:var(--field-muted);margin-top:12px}
 @media(max-width:480px){.calendar-class-toolbar{grid-template-columns:1fr 66px}.calendar-class-toolbar button{grid-column:1/-1}.daily-class-row{grid-template-columns:55px minmax(0,1fr) 32px;padding:7px}.daily-class-row select{font-size:11px;padding:9px 5px}}
+
+/* V4.1 — rounded attendance calendar and daily class types */
+.calendar-section{border-radius:18px!important}
+.calendar-section .calendar-toolbar button{border-radius:12px!important}
+.calendar-section #attendanceCalendar>.calendar-day{border-radius:12px!important}
+.calendar-add-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.daily-class-row.lab{border-color:rgba(47,107,255,.5)}
+.daily-class-row.extra{border-color:rgba(75,201,139,.5)}
