@@ -27,7 +27,10 @@ function renderAnalytics(){
  ];
  $('analyticsSummary').innerHTML=stats.map(x=>'<article class="analytics-stat '+x.tone+'"><div class="analytics-stat-top"><span class="analytics-icon">'+x.icon+'</span><small>'+x.label+'</small></div><b>'+x.value+'</b><div class="analytics-stat-foot"><span>'+x.meta+'</span></div><div class="analytics-mini-track"><i style="width:'+x.width+'%"></i></div></article>').join('');
  const mode=document.querySelector('[data-range].active')?.dataset.range||'monthly',points=[];
- if(mode==='weekly'){
+ if(mode==='thismonth'){
+  const now=new Date(),year=now.getFullYear(),month=now.getMonth(),last=new Date(year,month+1,0).getDate();
+  for(let start=1,week=1;start<=last;start+=7,week++){const end=Math.min(start+6,last),arr=entries.filter(e=>{const key=e.dateKey||dateKey(e.at);return key>=dateKey(new Date(year,month,start))&&key<=dateKey(new Date(year,month,end))}),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;points.push({label:'W'+week,rate,count:arr.length,active:now.getDate()>=start&&now.getDate()<=end})}
+ }else if(mode==='weekly'){
   const today=new Date();today.setHours(12,0,0,0);
   for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const key=dateKey(d),arr=entries.filter(e=>(e.dateKey||dateKey(e.at))===key),rate=arr.length?arr.filter(e=>e.attended).length/arr.length*100:0;points.push({label:d.toLocaleDateString(undefined,{weekday:'short'}),rate,count:arr.length,active:i===0})}
  }else{
@@ -35,8 +38,8 @@ function renderAnalytics(){
  }
  const max=Math.max(100,...points.map(m=>m.rate));
  $('monthlyChart').innerHTML=points.map(m=>'<div class="month-bar '+(m.active?'current':'')+'"><div class="month-bar-head"><b>'+Math.round(m.rate)+'%</b><span>'+m.count+' '+(m.count===1?'class':'classes')+'</span></div><div class="bar-track"><i style="height:'+Math.max(m.count?5:2,m.rate/max*100)+'%"></i></div><small>'+m.label+'</small></div>').join('');
- const title=$('analyticsChartTitle');if(title)title.textContent=mode==='weekly'?'WEEKLY ATTENDANCE':'MONTHLY ATTENDANCE';
- const hint=$('analyticsChartHint');if(hint)hint.textContent=mode==='weekly'?'LAST 7 DAYS':'LAST 6 MONTHS';
+ const title=$('analyticsChartTitle');if(title)title.textContent=mode==='weekly'?'WEEKLY ATTENDANCE':mode==='thismonth'?'THIS MONTH · WEEK BY WEEK':'MONTHLY ATTENDANCE';
+ const hint=$('analyticsChartHint');if(hint)hint.textContent=mode==='weekly'?'LAST 7 DAYS':mode==='thismonth'?'CURRENT MONTH · 7-DAY BLOCKS':'LAST 6 MONTHS';
 }
 
 function render(){renderAnalytics()}
