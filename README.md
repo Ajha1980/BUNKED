@@ -2,7 +2,8 @@
 
 A multi-version attendance tracker and bunk-budget calculator that helps students monitor attendance, track classes, and plan their bunk allowance.
 
-**Current live website:** [Open BUNKED V3](https://bunked-arp21.vercel.app)  \n**V4 source:** [Browse V4](v4/)
+**Current live website:** [Open BUNKED V3](https://bunked-arp21.vercel.app)  
+**V4 source:** [Browse V4](v4/)
 
 ## Table of Contents
 
@@ -28,16 +29,30 @@ The project has evolved through four versions, with each version introducing imp
 |---|---|---|
 | [`v1/`](v1/) | V1.0.0 | Original standalone HTML calculator |
 | [`v2/`](v2/) | V2.1.1 | Flask + SQLite multi-subject dashboard |
-| [`v3/`](v3/) | V3.1.0 | Responsive dashboard with attendance history, forecasts, themes, Sound Deck, and custom sound packs |\n| [`v4/`](v4/) | V4.0.0 | Interactive attendance calendar, six-month heatmap, semester analytics, XP and achievements, mobile command dock |
+| [`v3/`](v3/) | V3.1.0 | Responsive dashboard with attendance history, forecasts, themes, Sound Deck, and custom sound packs |
+| [`v4/`](v4/) | V4.0.0 | Interactive attendance calendar, six-month heatmap, semester analytics, XP and achievements, mobile command dock |
 
 Each version is maintained in its own folder. V1–V3 remain available as historical versions; V4 is the current development focus.
 
-## V4 development status\n\nV4 is available in the [`v4/`](v4/) directory and can be run locally. Its data is stored in the current browser's local storage; it does not provide accounts, cross-device sync, or server-side persistence. The production website linked above remains V3 until a V4 deployment is configured and verified.\n\n### V4 features\n\n- Interactive daily attendance calendar with per-class statuses.\n- Six-month attendance heatmap with subject filtering.\n- Monthly attendance analytics and semester totals.\n- XP, levels, streaks and achievement badges.\n- Responsive mobile navigation and the existing Sound Deck interface.\n\n## Previous release — V3.1.1
+## V4 development status
+
+V4 is available in the [`v4/`](v4/) directory and can be run locally. Its data is stored in the current browser's local storage; it does not provide accounts, cross-device sync, or server-side persistence. The production website linked above remains V3 until a V4 deployment is configured and verified.
+
+### V4 features
+
+- Interactive daily attendance calendar with per-class statuses.
+- Six-month attendance heatmap with subject filtering.
+- Monthly attendance analytics and semester totals.
+- XP, levels, streaks and achievement badges.
+- Responsive mobile navigation and the existing Sound Deck interface.
+
+## Previous release — V3.1.1
 
 - Refreshed the attendance calendar with monthly summary counters and responsive status tiles.
 - Improved calendar navigation, visual states, and mobile sizing.
 - Versioned the updated CSS and JavaScript assets to avoid stale cached files.
-\n## Features
+
+## Features
 
 - **Attendance Tracking:** Monitor attendance across multiple subjects.
 - **Bunk Budget Calculator:** Understand how many classes can be missed while maintaining the required attendance percentage.
@@ -92,7 +107,17 @@ Open the local development address printed by Flask (normally `http://127.0.0.1:
 
 Vercel production deploys from the `v3/` folder.
 
-## V4 — Run locally\n\n```bash\ncd v4\npython -m pip install -r requirements.txt\npython app.py\n```\n\nOpen `http://127.0.0.1:5000`. V4 currently uses browser-local storage and is not multi-account storage.\n\n## V3 Storage
+## V4 — Run locally
+
+```bash
+cd v4
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open `http://127.0.0.1:5000`. V4 currently uses browser-local storage and is not multi-account storage.
+
+## V3 Storage
 
 V3 saves subjects and the class log in the browser's local storage, within the current browser profile.
 
