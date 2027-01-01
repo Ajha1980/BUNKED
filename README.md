@@ -32,7 +32,12 @@ The project has evolved through three versions, with each version introducing im
 
 Each version is maintained in its own folder. V2 remains unchanged as the V2 codebase, while V3 is maintained separately.
 
-## Latest release — V3.1.0\n\n- Added a custom BUNKED gradient brand mark and matching browser favicon.\n- Updated the navigation lockup with a sand-to-charcoal identity, subtle hover motion, and mobile sizing.\n- Added social sharing metadata for cleaner link previews.\n\n## Features
+## Latest release — V3.1.1
+
+- Refreshed the attendance calendar with monthly summary counters and responsive status tiles.
+- Improved calendar navigation, visual states, and mobile sizing.
+- Versioned the updated CSS and JavaScript assets to avoid stale cached files.
+\n## Features
 
 - **Attendance Tracking:** Monitor attendance across multiple subjects.
 - **Bunk Budget Calculator:** Understand how many classes can be missed while maintaining the required attendance percentage.
