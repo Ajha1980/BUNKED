@@ -638,3 +638,7 @@ body.light .analytics-stat{background:linear-gradient(150deg,#fff,rgba(47,107,25
 .analytics-chart-wrap .chart-title:after{content:none!important;display:none!important}
 .analytics-chart-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .analytics-chart-hint{display:block}
+
+.analytics-range-switch{flex-wrap:wrap}
+.analytics-range-switch button{white-space:nowrap}
+@media(max-width:480px){.analytics-range-switch{width:100%;justify-content:space-between}.analytics-range-switch button{flex:1}}
