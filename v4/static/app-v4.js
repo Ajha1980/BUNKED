@@ -19,6 +19,11 @@ let keyboardPackBuffer = null;
 let keyboardPackPromise = null;
 let lastKeySoundAt = 0;
 
+function localDateKey(date = new Date()) {
+  const value = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(value.getTime())) return '';
+  return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, '0'), String(value.getDate()).padStart(2, '0')].join('-');
+}
 function makeId() {
   if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
   return 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
@@ -452,7 +457,7 @@ function logClass(wasPresent) {
   current.attended = attended + (wasPresent ? 1 : 0);
   current.target = target;
   current.name = $('subjectName').value.trim().slice(0, 48) || current.name;
-  current.history.push({ id: makeId(), attended: wasPresent, status: wasPresent ? 'attended' : 'missed', note: wasPresent ? 'Attended' : 'Absent', at: new Date().toISOString(), dateKey: new Date().toISOString().slice(0,10) });
+  current.history.push({ id: makeId(), attended: wasPresent, status: wasPresent ? 'attended' : 'missed', note: wasPresent ? 'Attended' : 'Absent', at: new Date().toISOString(), dateKey: localDateKey() });
   if (saveAll()) {
     selectSubject(current.id);
     toast(wasPresent ? 'Class marked attended.' : 'Absence logged.');
@@ -486,7 +491,7 @@ function renderCalendar() {
  heading.textContent=calendarDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
  grid.querySelectorAll('[data-calendar-day]').forEach(day=>day.remove());
  const offset=(new Date(year,month,1).getDay()+6)%7,total=new Date(year,month+1,0).getDate(),records=new Map();
- current.history.forEach(entry=>{const key=entry.dateKey||(()=>{const d=new Date(entry.at);return Number.isNaN(d.getTime())?'':[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')})();if(!key||!key.startsWith(year+'-'+String(month+1).padStart(2,'0')))return;const v=records.get(key)||{p:0,a:0};if(entry.status==='no_class')v.noClass=true;else if(entry.attended)v.p++;else v.a++;records.set(key,v)});
+ current.history.forEach(entry=>{const key=entry.dateKey||(()=>{return localDateKey(entry.at)})();if(!key||!key.startsWith(year+'-'+String(month+1).padStart(2,'0')))return;const v=records.get(key)||{p:0,a:0};if(entry.status==='no_class')v.noClass=true;else if(entry.attended)v.p++;else v.a++;records.set(key,v)});
  Object.keys(current.dayNotes||{}).forEach(key=>{if(key.startsWith(year+'-'+String(month+1).padStart(2,'0'))&&!records.has(key))records.set(key,{p:0,a:0,noClass:true})});
  for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.dataset.calendarDay='true';blank.className='calendar-empty';blank.setAttribute('aria-hidden','true');grid.appendChild(blank)}
  for(let day=1;day<=total;day++){const key=[year,String(month+1).padStart(2,'0'),String(day).padStart(2,'0')].join('-'),v=records.get(key),status=!v?'none':v.noClass?'no-class':v.p&&v.a?'mixed':v.p?'present':'absent',cell=document.createElement('div'),today=new Date(),isToday=today.getFullYear()===year&&today.getMonth()===month&&today.getDate()===day;
@@ -494,18 +499,18 @@ function renderCalendar() {
  cell.setAttribute('aria-label',key+': '+(v?(v.noClass?'No classes':v.p+' attended, '+v.a+' missed'):'No record'));if(v&&!v.noClass){const count=document.createElement('small');count.className='calendar-day-count';count.textContent=(v.p+v.a)+' cls';cell.appendChild(count)}grid.appendChild(cell)}
 }
 let dailyEditorRows=[];
-function makeDailyRow(status='attended',extra=false){
- const row=document.createElement('div');row.className='daily-class-row'+(extra?' extra':'');row.dataset.extra=extra?'1':'0';
- const n=dailyEditorRows.length+1;row.innerHTML='<b>CLASS '+n+(extra?' · EXTRA':'')+'</b><select aria-label="Class '+n+' status"><option value="attended">✓ Attended</option><option value="missed">× Missed</option><option value="no_class">— Class not held</option></select><button type="button" class="remove-daily-class" aria-label="Remove class">×</button>';
+function makeDailyRow(status='attended',kind='regular'){
+ const row=document.createElement('div');row.className='daily-class-row'+(kind!=='regular'?' '+kind:'');row.dataset.kind=kind;
+ const n=dailyEditorRows.length+1,label=kind==='lab'?'LAB':kind==='extra'?'EXTRA':'CLASS';row.innerHTML='<b>'+label+' '+n+'</b><select aria-label="'+label+' '+n+' status"><option value="attended">✓ Attended</option><option value="missed">× Missed</option><option value="no_class">— Class not held</option></select><button type="button" class="remove-daily-class" aria-label="Remove '+label.toLowerCase()+'">×</button>';
  row.querySelector('select').value=status;row.querySelector('button').addEventListener('click',()=>{row.remove();renumberDailyRows()});$('dailyClassRows').appendChild(row);dailyEditorRows.push(row);renumberDailyRows();
 }
-function renumberDailyRows(){dailyEditorRows=[...$('dailyClassRows').querySelectorAll('.daily-class-row')];dailyEditorRows.forEach((r,i)=>{r.querySelector('b').textContent='CLASS '+(i+1)+(r.dataset.extra==='1'?' · EXTRA':'');r.querySelector('select').setAttribute('aria-label','Class '+(i+1)+' status')});$('dailyClassCount').value=dailyEditorRows.filter(r=>r.dataset.extra!=='1').length}
-function buildDailyRows(count,statuses=[]){$('dailyClassRows').innerHTML='';dailyEditorRows=[];for(let i=0;i<count;i++)makeDailyRow(statuses[i]||'attended')}
+function renumberDailyRows(){dailyEditorRows=[...$('dailyClassRows').querySelectorAll('.daily-class-row')];dailyEditorRows.forEach((r,i)=>{const kind=r.dataset.kind||'regular',label=kind==='lab'?'LAB':kind==='extra'?'EXTRA':'CLASS';r.querySelector('b').textContent=label+' '+(i+1);r.querySelector('select').setAttribute('aria-label',label+' '+(i+1)+' status')});$('dailyClassCount').value=dailyEditorRows.filter(r=>(r.dataset.kind||'regular')==='regular').length}
+function buildDailyRows(count,statuses=[],kinds=[]){$('dailyClassRows').innerHTML='';dailyEditorRows=[];for(let i=0;i<count;i++)makeDailyRow(statuses[i]||'attended',kinds[i]||'regular')}
 function openCalendarEditor(key){
  if(!current)return;editingCalendarKey=key;const date=new Date(key+'T12:00:00');
  $('calendarDialogDate').textContent=date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const entries=current.history.filter(e=>e.calendarManaged&&e.dateKey===key);
- if(entries.length){buildDailyRows(entries.length,entries.map(e=>e.status||(e.attended?'attended':'missed')))}
+ if(entries.length){buildDailyRows(entries.length,entries.map(e=>e.status||(e.attended?'attended':'missed')),entries.map(e=>e.kind||(e.extra?'extra':'regular')))}
  else if(current.dayNotes&&current.dayNotes[key]==='no_class'){buildDailyRows(1,['no_class'])}
  else buildDailyRows(1);
  $('calendarDialog').showModal();
@@ -523,7 +528,7 @@ function saveCalendarDay(){
  current.held=Math.max(0,current.held-oldHeld+newHeld);current.attended=Math.max(0,current.attended-oldAtt+newAtt);
  current.history=current.history.filter(e=>!(e.calendarManaged&&e.dateKey===key));
  const date=new Date(key+'T12:00:00'),at=date.toISOString();
- statuses.forEach((status,i)=>current.history.push({id:makeId(),attended:status==='attended',status,note:status==='no_class'?'Class not held':(rows[i].dataset.extra==='1'?'Extra class: ':'Class ')+(status==='attended'?'Attended':'Missed'),at,dateKey:key,calendarManaged:true,extra:rows[i].dataset.extra==='1'}));
+ statuses.forEach((status,i)=>{const kind=rows[i].dataset.kind||'regular',label=kind==='lab'?'Lab':kind==='extra'?'Extra class':'Class';current.history.push({id:makeId(),attended:status==='attended',status,note:status==='no_class'?'Class not held':label+': '+(status==='attended'?'Attended':'Missed'),at,dateKey:key,calendarManaged:true,kind,extra:kind==='extra'})});
  current.dayNotes=current.dayNotes||{};if(statuses.length&&statuses.every(s=>s==='no_class'))current.dayNotes[key]='no_class';else delete current.dayNotes[key];
  saveAll();$('calendarDialog').close();selectSubject(current.id);toast('Daily class schedule saved.');
 }
@@ -614,7 +619,8 @@ function wireEvents() {
   $('clearCalendarDate').addEventListener('click', clearCalendarDate);
   $('saveCalendarDay').addEventListener('click', saveCalendarDay);
   $('setDailyClasses').addEventListener('click', applyDailyClassCount);
-  $('addExtraClass').addEventListener('click', () => makeDailyRow('attended', true));
+  $('addExtraClass').addEventListener('click', () => makeDailyRow('attended', 'extra'));
+  $('addLabClass').addEventListener('click', () => makeDailyRow('attended', 'lab'));
   $('cancelCalendarEdit').addEventListener('click', () => $('calendarDialog').close());
 
   $('calendarPrev').addEventListener('click', () => {

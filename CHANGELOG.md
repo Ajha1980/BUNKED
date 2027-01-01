@@ -1,4 +1,4 @@
-# Changelog
+## v4.0.0\n- Added an interactive daily attendance calendar, six-month subject-filterable heatmap, semester analytics, XP progression, achievements and a mobile command dock.\n- Fixed local-date handling in attendance logs and heatmap/analytics grouping to avoid UTC date shifts.\n- Cleaned literal escaped newline artifacts in the V4 page markup and updated visible version labels.\n- Clarified that V4 remains local-development code until a separate deployment is verified; production link remains V3.\n\n# Changelog
 
 ## v3.1.1
 - Redesigned the attendance calendar as a premium sand-and-charcoal dashboard panel.
